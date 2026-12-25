@@ -131,3 +131,53 @@ export function computeMemoryPressureWarning(
 
   return null;
 }
+
+/** The §4 pixel-budget notice surfaced by the banner (WP7). */
+export interface PixelBudgetNotice {
+  /** Human-readable warning (includes the utilisation figure). */
+  message: string;
+  /** total scaled sprite pixels / single-bin capacity pixels. */
+  utilization: number;
+  totalSpritePixels: number;
+  capacityPixels: number;
+}
+
+/**
+ * WP7 budget-warning surfacing (SPEC §4, per `checkPixelBudget`'s mandate
+ * that WP5/WP7 surface the report in the UI): fires whenever the set exceeds
+ * the utilisation threshold — *including* multi-bin sets, which the
+ * memory-pressure heuristic above intentionally stays quiet about (it only
+ * reacts to single-bin approach or the raw-memory ceiling). The banner
+ * renders this only when no stronger memory-pressure warning applies, so
+ * the two never duplicate each other.
+ */
+export function computePixelBudgetNotice(
+  entries: readonly SpriteEntry[],
+  settings: MemoryPressureSettings,
+  options: MemoryPressureOptions = {},
+): PixelBudgetNotice | null {
+  const sprites = pixelContributors(entries);
+  if (sprites.length === 0) return null;
+
+  const capacityPixels = settings.maxWidth * settings.maxHeight;
+  if (capacityPixels <= 0) return null;
+
+  const report: PixelBudgetReport = checkPixelBudget(
+    sprites.map((entry) => ({ width: entry.width ?? 0, height: entry.height ?? 0 })),
+    { maxWidth: settings.maxWidth, maxHeight: settings.maxHeight },
+    { scale: settings.scale, threshold: options.threshold ?? DEFAULT_MEMORY_THRESHOLD },
+  );
+
+  if (!report.thresholdExceeded || !report.message) return null;
+
+  const advice = settings.multiBin
+    ? ' Multi-bin packing spreads the set across atlases — consider a larger atlas size or scaling down to keep individual bins comfortable.'
+    : ' Enable multi-bin packing, reduce scale, or raise the atlas size to spread the set out.';
+
+  return {
+    message: report.message + advice,
+    utilization: report.utilization,
+    totalSpritePixels: report.totalSpritePixels,
+    capacityPixels: report.capacityPixels,
+  };
+}

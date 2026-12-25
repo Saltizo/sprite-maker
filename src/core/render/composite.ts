@@ -40,8 +40,22 @@ export function renderAtlas(
   options: RenderAtlasOptions = {},
 ): RenderedAtlas[] {
   const nearest = options.nearestNeighbour ?? false;
+  const onPlacementProgress = options.onPlacementProgress;
 
-  return bins.map((bin) => renderBin(bin, sprites, deps, nearest));
+  // WP7 progress: one running counter across all bins, so the UI sees a
+  // single monotonic render phase regardless of bin count.
+  const totalPlacements = onPlacementProgress
+    ? bins.reduce((sum, bin) => sum + bin.placements.length, 0)
+    : 0;
+  if (onPlacementProgress) onPlacementProgress(0, totalPlacements);
+  let completed = 0;
+
+  return bins.map((bin) =>
+    renderBin(bin, sprites, deps, nearest, onPlacementProgress ? () => {
+      completed += 1;
+      onPlacementProgress(completed, totalPlacements);
+    } : undefined),
+  );
 }
 
 function renderBin(
@@ -49,6 +63,7 @@ function renderBin(
   sprites: readonly (RgbaImage | null | undefined)[],
   deps: RenderDeps,
   nearest: boolean,
+  onPlacement?: () => void,
 ): RenderedAtlas {
   const canvas = deps.createCanvas(bin.width, bin.height);
   const ctx = requireContext(canvas, bin);
@@ -76,6 +91,7 @@ function renderBin(
   // Pass 2 — sprite pixels on top, in placement order.
   for (const placement of bin.placements) {
     drawSprite(ctx, placement, sprites, spriteCanvas);
+    onPlacement?.();
   }
 
   return { bin, canvas };

@@ -26,12 +26,32 @@ import type {
   PackAtlasRequest,
   PackAtlasSuccess,
   PackPipelineErrorCode,
+  PackProgressPhase,
   PackWorkerMessage,
+  PackWorkerProgress,
   PackWorkerSprite,
 } from '../workers/pack-protocol';
 
 /** Which path produced an atlas set. */
 export type PackStrategy = 'worker' | 'main-thread';
+
+/**
+ * WP7 strategy override via the URL query string (`?packStrategy=main` /
+ * `?packStrategy=worker`). Lets the no-OffscreenCanvas fallback and the
+ * worker path be exercised end-to-end without feature-detection surgery;
+ * unknown or missing values fall back to normal detection (SPEC §7.6).
+ */
+export function forcedPackStrategy(search: string): PackStrategy | undefined {
+  const value = new URLSearchParams(search).get('packStrategy');
+  if (value === 'main' || value === 'main-thread') return 'main-thread';
+  if (value === 'worker') return 'worker';
+  return undefined;
+}
+
+/** Read the current location's query string (SSR-safe). */
+function currentLocationSearch(): string {
+  return typeof window === 'undefined' ? '' : window.location.search;
+}
 
 /** Feature-detection inputs (injectable for tests). */
 export interface PackEnvironment {
@@ -51,6 +71,74 @@ export function detectPackEnvironment(globalObj: unknown = globalThis): PackEnvi
 /** Strategy selection per SPEC §7.6: worker when possible, else fallback. */
 export function selectPackStrategy(env: PackEnvironment): PackStrategy {
   return env.workerSupported && env.offscreenCanvasSupported ? 'worker' : 'main-thread';
+}
+
+/* ------------------------------------------------------------------ */
+/* WP7 incremental progress (SPEC §7.6)                                */
+/* ------------------------------------------------------------------ */
+
+/** One progress tick: phase unit counts plus an overall 0–100 percent. */
+export interface PackProgressUpdate {
+  phase: PackProgressPhase;
+  /** Work units completed so far in this phase. */
+  completed: number;
+  /** Total work units in this phase. */
+  total: number;
+  /** Overall progress across all phases, 0–100, monotonic within a run. */
+  percent: number;
+}
+
+/**
+ * Phase weights for the overall percent. Trim and render dominate a large
+ * set (per-sprite work); packing is one synchronous call; encoding runs
+ * once per bin. Weights sum to 1.
+ */
+export const PACK_PHASE_WEIGHTS: Readonly<Record<PackProgressPhase, number>> = {
+  trim: 0.3,
+  pack: 0.1,
+  render: 0.4,
+  encode: 0.2,
+};
+
+/**
+ * Turns per-phase `(completed, total)` ticks into a single monotonic
+ * 0–100 percent (weighted sum of per-phase fractions). Shared by the
+ * worker path (progress messages) and the main-thread fallback (pipeline
+ * hook) so both surfaces report the same curve.
+ */
+export class PackProgressTracker {
+  #phases = new Map<PackProgressPhase, { completed: number; total: number }>();
+  #percent = 0;
+
+  /** Record one tick; returns the derived overall update. */
+  update(phase: PackProgressPhase, completed: number, total: number): PackProgressUpdate {
+    this.#phases.set(phase, {
+      completed: Math.max(0, completed),
+      total: Math.max(0, total),
+    });
+
+    let fraction = 0;
+    for (const key of Object.keys(PACK_PHASE_WEIGHTS) as PackProgressPhase[]) {
+      const state = this.#phases.get(key);
+      if (!state) continue;
+      // A phase with no work counts as complete once reported.
+      fraction += PACK_PHASE_WEIGHTS[key] * (state.total <= 0 ? 1 : Math.min(1, state.completed / state.total));
+    }
+
+    this.#percent = Math.max(this.#percent, fraction * 100);
+    return {
+      phase,
+      completed,
+      total,
+      percent: Math.round(this.#percent * 10) / 10,
+    };
+  }
+
+  /** Drop all recorded phases (a fresh run starts from zero). */
+  reset(): void {
+    this.#phases.clear();
+    this.#percent = 0;
+  }
 }
 
 /** Pipeline failure surfaced to the caller (code from the worker protocol). */
@@ -119,6 +207,12 @@ export interface PackAtlasOptions {
    * reporting); defaults to a rAF-based chunked yield (SPEC §7.6).
    */
   yieldStep?: () => Promise<void>;
+  /**
+   * WP7 incremental progress callback (SPEC §7.6). Invoked from the worker
+   * progress messages or the main-thread pipeline hook; `percent` is
+   * monotonic within one run. Purely informational.
+   */
+  onProgress?: (update: PackProgressUpdate) => void;
 }
 
 /** Factory seam so tests (and SSR) can inject a fake worker. */
@@ -133,11 +227,14 @@ export const defaultPackWorkerFactory: PackWorkerFactory = () =>
 interface PendingPack {
   resolve: (response: PackAtlasSuccess) => void;
   reject: (error: Error) => void;
+  onProgress?: (progress: PackWorkerProgress) => void;
 }
 
 /**
  * Worker-backed pack client: one typed request per atlas set, id-correlated
- * responses, isolated failures.
+ * responses, isolated failures. WP7: progress messages for a pending id are
+ * forwarded to that request's `onProgress` hook (additive protocol kind —
+ * requests/responses are unchanged).
  */
 export class WorkerPackClient {
   #worker: Worker;
@@ -149,7 +246,12 @@ export class WorkerPackClient {
     this.#worker = factory();
     this.#worker.onmessage = (event: MessageEvent<PackWorkerMessage>) => {
       const msg = event.data;
-      if (!msg || typeof msg !== 'object' || msg.kind !== 'pack-result') return;
+      if (!msg || typeof msg !== 'object') return;
+      if (msg.kind === 'pack-progress') {
+        this.#pending.get(msg.id)?.onProgress?.(msg);
+        return;
+      }
+      if (msg.kind !== 'pack-result') return;
       const pending = this.#pending.get(msg.id);
       if (!pending) return;
       this.#pending.delete(msg.id);
@@ -169,6 +271,7 @@ export class WorkerPackClient {
   /** Run the pack pipeline in the worker. Rejects with PackAtlasError. */
   async pack(
     request: Omit<PackAtlasRequest, 'kind' | 'id'>,
+    onProgress?: (progress: PackWorkerProgress) => void,
   ): Promise<PackAtlasSuccess> {
     if (this.#closed) {
       throw new PackAtlasError('invalid-input', 'Pack worker is closed');
@@ -179,7 +282,7 @@ export class WorkerPackClient {
     const full: PackAtlasRequest = { kind: 'pack-atlas', id, ...request };
 
     return new Promise<PackAtlasSuccess>((resolve, reject) => {
-      this.#pending.set(id, { resolve, reject });
+      this.#pending.set(id, { resolve, reject, onProgress });
       try {
         // Bitmaps are structured-cloneD (shared), not transferred, so the
         // main thread retains valid pixels for the fallback path.
@@ -210,6 +313,7 @@ async function packViaMainThread(
     pixels: rgbaFromImageSource(source.pixels, source.width, source.height, deps),
   }));
 
+  const tracker = new PackProgressTracker();
   const result = await packOnMainThread(inputs, {
     pack: options.pack,
     keepOriginalSize: options.keepOriginalSize,
@@ -219,6 +323,11 @@ async function packViaMainThread(
     webpQuality: options.webpQuality,
     deps,
     yieldStep: options.yieldStep,
+    onProgress: options.onProgress
+      ? (phase, completed, total) => {
+          options.onProgress?.(tracker.update(phase, completed, total));
+        }
+      : undefined,
   });
 
   return {
@@ -243,15 +352,23 @@ async function packViaWorker(
       pixels: source.pixels as ImageBitmap,
     }));
 
-    const success = await client.pack({
-      sprites,
-      pack: options.pack,
-      keepOriginalSize: options.keepOriginalSize,
-      trim: options.trim,
-      jsonFormats: options.jsonFormats ? [...options.jsonFormats] : undefined,
-      imageFormat: options.imageFormat,
-      webpQuality: options.webpQuality,
-    });
+    const tracker = new PackProgressTracker();
+    const success = await client.pack(
+      {
+        sprites,
+        pack: options.pack,
+        keepOriginalSize: options.keepOriginalSize,
+        trim: options.trim,
+        jsonFormats: options.jsonFormats ? [...options.jsonFormats] : undefined,
+        imageFormat: options.imageFormat,
+        webpQuality: options.webpQuality,
+      },
+      options.onProgress
+        ? (progress) => {
+            options.onProgress?.(tracker.update(progress.phase, progress.completed, progress.total));
+          }
+        : undefined,
+    );
 
     return {
       pack: success.pack,
@@ -284,7 +401,12 @@ export async function packAtlases(
   sources: readonly DecodedImage[],
   options: PackAtlasOptions,
 ): Promise<PackAtlasOutput> {
-  const strategy = options.strategy ?? selectPackStrategy(detectPackEnvironment());
+  // Explicit option wins; then the URL override (WP7 e2e/testing); then
+  // feature detection (SPEC §7.6).
+  const strategy =
+    options.strategy ??
+    forcedPackStrategy(currentLocationSearch()) ??
+    selectPackStrategy(detectPackEnvironment());
 
   if (strategy === 'main-thread') {
     return packViaMainThread(sources, options);

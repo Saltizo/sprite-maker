@@ -85,4 +85,10 @@ export interface RenderedAtlas {
 export interface RenderAtlasOptions {
   /** Nearest-neighbour sampling for pixel art (SPEC §5.6); default false. */
   nearestNeighbour?: boolean;
+  /**
+   * WP7 progress hook: called after every placement's pixels are drawn,
+   * with the running placement count across ALL bins and the total. Used
+   * to drive the determinate progress bar; does not affect output.
+   */
+  onPlacementProgress?: (completed: number, total: number) => void;
 }

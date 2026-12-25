@@ -323,6 +323,9 @@ export function PreviewCanvas() {
   }, [draw]);
 
   const packing = state.pack.status === 'packing';
+  // WP7: determinate bar once the worker/fallback reports phase progress;
+  // stays indeterminate for the first tick (and for hosts that send none).
+  const progress = packing ? state.pack.progress : undefined;
 
   return (
     <section className="pane pane-preview" aria-label="Atlas preview">
@@ -348,8 +351,26 @@ export function PreviewCanvas() {
 
       <div className="preview-body" ref={containerRef}>
         {packing && (
-          <div className="pack-progress" role="progressbar" aria-label="Packing atlases">
-            <div className="pack-progress-bar" />
+          <div
+            className="pack-progress"
+            data-testid="pack-progress"
+            data-determinate={progress ? 'true' : 'false'}
+            data-percent={progress ? Math.round(progress.percent) : undefined}
+            role="progressbar"
+            aria-label="Packing atlases"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={progress ? Math.round(progress.percent) : undefined}
+            aria-valuetext={
+              progress
+                ? `Packing ${progress.phase}: ${progress.completed} of ${progress.total} (${Math.round(progress.percent)}%)`
+                : undefined
+            }
+          >
+            <div
+              className={`pack-progress-bar${progress ? ' is-determinate' : ''}`}
+              style={progress ? { width: `${progress.percent}%` } : undefined}
+            />
           </div>
         )}
         {state.pack.status === 'error' && (

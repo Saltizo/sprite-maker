@@ -113,7 +113,27 @@ export function reducer(state: AppState, action: AppAction): AppState {
       return { ...state, ui: { ...state.ui, memoryWarningDismissed: true } };
 
     case 'pack/started':
-      return { ...state, pack: { ...state.pack, status: 'packing', error: undefined } };
+      // A fresh run: drop any progress from a previous/superseded run.
+      return { ...state, pack: { status: 'packing', error: undefined, progress: undefined } };
+
+    case 'pack/progress': {
+      // Only meaningful while a run is in flight; stale ticks (superseded
+      // runs) are ignored rather than resurrecting the bar.
+      if (state.pack.status !== 'packing') return state;
+      // Monotonic percent: a mid-run fallback (worker → main-thread) starts
+      // a fresh tracker at 0%, which must never rewind the visible bar.
+      const previous = state.pack.progress;
+      if (previous && action.progress.percent < previous.percent) {
+        return {
+          ...state,
+          pack: {
+            ...state.pack,
+            progress: { ...action.progress, percent: previous.percent },
+          },
+        };
+      }
+      return { ...state, pack: { ...state.pack, progress: action.progress } };
+    }
 
     case 'pack/reset':
       return { ...state, pack: { status: 'idle' } };

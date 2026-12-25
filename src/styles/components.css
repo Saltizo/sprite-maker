@@ -359,8 +359,9 @@
   max-width: 90%;
 }
 
-/* Indeterminate progress bar while the worker packs (the WP4 protocol
-   carries no incremental progress — lifecycle-driven for now, WP7). */
+/* Pack progress bar (WP7, SPEC §7.6): indeterminate until the first
+   progress tick arrives, then determinate — width tracks the monotonic
+   overall percent from the worker/fallback progress stream. */
 .pack-progress {
   position: absolute;
   top: 0;
@@ -377,6 +378,11 @@
   width: 30%;
   background: var(--color-accent);
   animation: pack-slide 1.1s ease-in-out infinite;
+}
+
+.pack-progress-bar.is-determinate {
+  animation: none;
+  transition: width 0.15s linear;
 }
 
 @keyframes pack-slide {
@@ -590,4 +596,30 @@
   margin: var(--space-1) 0 0;
   color: var(--color-fg-muted);
   font-size: 12px;
+}
+/* ---------- WP7: mobile touch targets (SPEC §3 narrow layout) ---------- */
+
+@media (max-width: 900px) {
+  /* Comfortable tap sizes on narrow/touch screens: primary buttons and
+     menu entries get ≥40 px hit heights, checkboxes/ranges grow a little. */
+  .topbar .btn,
+  .import-menu-list button,
+  .settings-close,
+  .memory-banner-dismiss {
+    min-height: 40px;
+  }
+
+  .import-menu-list button {
+    padding: var(--space-2) var(--space-3);
+  }
+
+  .field input[type='checkbox'],
+  .checkbox-inline input[type='checkbox'] {
+    width: 20px;
+    height: 20px;
+  }
+
+  .field input[type='range'] {
+    height: 28px;
+  }
 }

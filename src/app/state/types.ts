@@ -6,7 +6,7 @@
  */
 
 import type { DecodedImage } from '../../core/decode-client';
-import type { PackAtlasOutput } from '../../core/pack-client';
+import type { PackAtlasOutput, PackProgressUpdate } from '../../core/pack-client';
 import type { ProjectSettings } from '../../core/export/project';
 import type { EnginePresetId } from '../../core/export/presets';
 
@@ -66,6 +66,11 @@ export interface PackState {
   output?: PackAtlasOutput;
   /** Failure message when `status === 'error'`. */
   error?: string;
+  /**
+   * WP7 incremental progress of the in-flight run (SPEC §7.6): phase unit
+   * counts + monotonic overall percent. `undefined` until the first tick.
+   */
+  progress?: PackProgressUpdate;
 }
 
 /** Pure UI state (hover cross-highlighting, selection, overlays). */
@@ -123,6 +128,7 @@ export type AppAction =
   | { type: 'ui/status'; message: string }
   | { type: 'ui/dismissMemoryWarning' }
   | { type: 'pack/started' }
+  | { type: 'pack/progress'; progress: PackProgressUpdate }
   | { type: 'pack/reset' }
   | { type: 'pack/succeeded'; output: PackAtlasOutput }
   | { type: 'pack/failed'; message: string }

@@ -64,7 +64,16 @@ export function AppStateProvider({ children }: { children: ReactNode }): React.J
       dispatch({ type: 'pack/started' });
       void (async () => {
         try {
-          const output = await packEntries(stateRef.current.sprites, stateRef.current.settings);
+          const output = await packEntries(
+            stateRef.current.sprites,
+            stateRef.current.settings,
+            // WP7: incremental progress → reducer (token-guarded so a
+            // superseded run can never drive the live progress bar).
+            (progress) => {
+              if (token !== packTokenRef.current) return;
+              dispatch({ type: 'pack/progress', progress });
+            },
+          );
           if (token !== packTokenRef.current) return; // superseded
           dispatch({ type: 'pack/succeeded', output });
         } catch (err) {

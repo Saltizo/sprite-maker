@@ -12,7 +12,8 @@ export function StatusBar() {
 
   const phase =
     pack.status === 'packing'
-      ? 'Packing…'
+      ? // WP7: surface the incremental percent next to the phase label.
+        `Packing…${pack.progress ? ` ${Math.round(pack.progress.percent)}%` : ''}`
       : pack.status === 'error'
         ? 'Pack failed'
         : pack.status === 'done'

@@ -212,6 +212,7 @@ export function TopBar() {
         ref={zipInputRef}
         type="file"
         accept=".zip,application/zip,application/x-zip-compressed"
+        data-testid="import-zip"
         className="visually-hidden"
         aria-hidden="true"
         tabIndex={-1}

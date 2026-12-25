@@ -1,0 +1,189 @@
+{
+  "binCount": 1,
+  "bins": [
+    {
+      "index": 0,
+      "width": 81,
+      "height": 92,
+      "placementCount": 12,
+      "placements": [
+        {
+          "name": "map",
+          "x": 0,
+          "y": 0,
+          "width": 48,
+          "height": 36,
+          "rotated": false
+        },
+        {
+          "name": "hero-idle",
+          "x": 0,
+          "y": 39,
+          "width": 32,
+          "height": 32,
+          "rotated": false
+        },
+        {
+          "name": "hero-run",
+          "x": 35,
+          "y": 39,
+          "width": 30,
+          "height": 30,
+          "rotated": false
+        },
+        {
+          "name": "chest",
+          "x": 51,
+          "y": 0,
+          "width": 28,
+          "height": 20,
+          "rotated": false
+        },
+        {
+          "name": "slime",
+          "x": 35,
+          "y": 72,
+          "width": 24,
+          "height": 18,
+          "rotated": false
+        },
+        {
+          "name": "shield",
+          "x": 62,
+          "y": 72,
+          "width": 18,
+          "height": 18,
+          "rotated": false
+        },
+        {
+          "name": "torch",
+          "x": 51,
+          "y": 23,
+          "width": 10,
+          "height": 22,
+          "rotated": true
+        },
+        {
+          "name": "potion",
+          "x": 68,
+          "y": 36,
+          "width": 9,
+          "height": 14,
+          "rotated": false
+        },
+        {
+          "name": "key",
+          "x": 68,
+          "y": 53,
+          "width": 6,
+          "height": 16,
+          "rotated": false
+        },
+        {
+          "name": "heart",
+          "x": 0,
+          "y": 74,
+          "width": 10,
+          "height": 9,
+          "rotated": false
+        },
+        {
+          "name": "coin",
+          "x": 13,
+          "y": 74,
+          "width": 8,
+          "height": 8,
+          "rotated": false
+        },
+        {
+          "name": "gem",
+          "x": 76,
+          "y": 23,
+          "width": 5,
+          "height": 5,
+          "rotated": false
+        }
+      ],
+      "imageName": "atlas-1.png",
+      "imageSha256": "113738aa208e90eb64f11585213802279035623d85aec39e278e0e580d84b5cd",
+      "hashJson": "{\n  \"frames\": {\n    \"map\": {\n      \"frame\": {\n        \"x\": 0,\n        \"y\": 0,\n        \"w\": 48,\n        \"h\": 36\n      },\n      \"rotated\": false,\n      \"trimmed\": false,\n      \"spriteSourceSize\": {\n        \"x\": 0,\n        \"y\": 0,\n        \"w\": 48,\n        \"h\": 36\n      },\n      \"sourceSize\": {\n        \"w\": 48,\n        \"h\": 36\n      }\n    },\n    \"hero-idle\": {\n      \"frame\": {\n        \"x\": 0,\n        \"y\": 39,\n        \"w\": 32,\n        \"h\": 32\n      },\n      \"rotated\": false,\n      \"trimmed\": false,\n      \"spriteSourceSize\": {\n        \"x\": 0,\n        \"y\": 0,\n        \"w\": 32,\n        \"h\": 32\n      },\n      \"sourceSize\": {\n        \"w\": 32,\n        \"h\": 32\n      }\n    },\n    \"hero-run\": {\n      \"frame\": {\n        \"x\": 35,\n        \"y\": 39,\n        \"w\": 30,\n        \"h\": 30\n      },\n      \"rotated\": false,\n      \"trimmed\": true,\n      \"spriteSourceSize\": {\n        \"x\": 1,\n        \"y\": 1,\n        \"w\": 30,\n        \"h\": 30\n      },\n      \"sourceSize\": {\n        \"w\": 32,\n        \"h\": 32\n      }\n    },\n    \"chest\": {\n      \"frame\": {\n        \"x\": 51,\n        \"y\": 0,\n        \"w\": 28,\n        \"h\": 20\n      },\n      \"rotated\": false,\n      \"trimmed\": false,\n      \"spriteSourceSize\": {\n        \"x\": 0,\n        \"y\": 0,\n        \"w\": 28,\n        \"h\": 20\n      },\n      \"sourceSize\": {\n        \"w\": 28,\n        \"h\": 20\n      }\n    },\n    \"slime\": {\n      \"frame\": {\n        \"x\": 35,\n        \"y\": 72,\n        \"w\": 24,\n        \"h\": 18\n      },\n      \"rotated\": false,\n      \"trimmed\": false,\n      \"spriteSourceSize\": {\n        \"x\": 0,\n        \"y\": 0,\n        \"w\": 24,\n        \"h\": 18\n      },\n      \"sourceSize\": {\n        \"w\": 24,\n        \"h\": 18\n      }\n    },\n    \"shield\": {\n      \"frame\": {\n        \"x\": 62,\n        \"y\": 72,\n        \"w\": 18,\n        \"h\": 18\n      },\n      \"rotated\": false,\n      \"trimmed\": true,\n      \"spriteSourceSize\": {\n        \"x\": 1,\n        \"y\": 1,\n        \"w\": 18,\n        \"h\": 18\n      },\n      \"sourceSize\": {\n        \"w\": 20,\n        \"h\": 20\n      }\n    },\n    \"torch\": {\n      \"frame\": {\n        \"x\": 51,\n        \"y\": 23,\n        \"w\": 10,\n        \"h\": 22\n      },\n      \"rotated\": true,\n      \"trimmed\": false,\n      \"spriteSourceSize\": {\n        \"x\": 0,\n        \"y\": 0,\n        \"w\": 10,\n        \"h\": 22\n      },\n      \"sourceSize\": {\n        \"w\": 10,\n        \"h\": 22\n      }\n    },\n    \"potion\": {\n      \"frame\": {\n        \"x\": 68,\n        \"y\": 36,\n        \"w\": 9,\n        \"h\": 14\n      },\n      \"rotated\": false,\n      \"trimmed\": false,\n      \"spriteSourceSize\": {\n        \"x\": 0,\n        \"y\": 0,\n        \"w\": 9,\n        \"h\": 14\n      },\n      \"sourceSize\": {\n        \"w\": 9,\n        \"h\": 14\n      }\n    },\n    \"key\": {\n      \"frame\": {\n        \"x\": 68,\n        \"y\": 53,\n        \"w\": 6,\n        \"h\": 16\n      },\n      \"rotated\": false,\n      \"trimmed\": false,\n      \"spriteSourceSize\": {\n        \"x\": 0,\n        \"y\": 0,\n        \"w\": 6,\n        \"h\": 16\n      },\n      \"sourceSize\": {\n        \"w\": 6,\n        \"h\": 16\n      }\n    },\n    \"heart\": {\n      \"frame\": {\n        \"x\": 0,\n        \"y\": 74,\n        \"w\": 10,\n        \"h\": 9\n      },\n      \"rotated\": false,\n      \"trimmed\": true,\n      \"spriteSourceSize\": {\n        \"x\": 1,\n        \"y\": 1,\n        \"w\": 10,\n        \"h\": 9\n      },\n      \"sourceSize\": {\n        \"w\": 12,\n        \"h\": 11\n      }\n    },\n    \"coin\": {\n      \"frame\": {\n        \"x\": 13,\n        \"y\": 74,\n        \"w\": 8,\n        \"h\": 8\n      },\n      \"rotated\": false,\n      \"trimmed\": false,\n      \"spriteSourceSize\": {\n        \"x\": 0,\n        \"y\": 0,\n        \"w\": 8,\n        \"h\": 8\n      },\n      \"sourceSize\": {\n        \"w\": 8,\n        \"h\": 8\n      }\n    },\n    \"gem\": {\n      \"frame\": {\n        \"x\": 76,\n        \"y\": 23,\n        \"w\": 5,\n        \"h\": 5\n      },\n      \"rotated\": false,\n      \"trimmed\": true,\n      \"spriteSourceSize\": {\n        \"x\": 1,\n        \"y\": 1,\n        \"w\": 5,\n        \"h\": 5\n      },\n      \"sourceSize\": {\n        \"w\": 7,\n        \"h\": 7\n      }\n    }\n  },\n  \"meta\": {\n    \"app\": \"sprite-maker\",\n    \"version\": \"1\",\n    \"image\": \"atlas-1.png\",\n    \"format\": \"RGBA8888\",\n    \"size\": {\n      \"w\": 81,\n      \"h\": 92\n    },\n    \"scale\": 1\n  }\n}",
+      "arrayJson": "[\n  {\n    \"frame\": {\n      \"x\": 0,\n      \"y\": 0,\n      \"w\": 48,\n      \"h\": 36\n    },\n    \"rotated\": false,\n    \"trimmed\": false,\n    \"spriteSourceSize\": {\n      \"x\": 0,\n      \"y\": 0,\n      \"w\": 48,\n      \"h\": 36\n    },\n    \"sourceSize\": {\n      \"w\": 48,\n      \"h\": 36\n    },\n    \"filename\": \"map.png\"\n  },\n  {\n    \"frame\": {\n      \"x\": 0,\n      \"y\": 39,\n      \"w\": 32,\n      \"h\": 32\n    },\n    \"rotated\": false,\n    \"trimmed\": false,\n    \"spriteSourceSize\": {\n      \"x\": 0,\n      \"y\": 0,\n      \"w\": 32,\n      \"h\": 32\n    },\n    \"sourceSize\": {\n      \"w\": 32,\n      \"h\": 32\n    },\n    \"filename\": \"hero-idle.png\"\n  },\n  {\n    \"frame\": {\n      \"x\": 35,\n      \"y\": 39,\n      \"w\": 30,\n      \"h\": 30\n    },\n    \"rotated\": false,\n    \"trimmed\": true,\n    \"spriteSourceSize\": {\n      \"x\": 1,\n      \"y\": 1,\n      \"w\": 30,\n      \"h\": 30\n    },\n    \"sourceSize\": {\n      \"w\": 32,\n      \"h\": 32\n    },\n    \"filename\": \"hero-run.png\"\n  },\n  {\n    \"frame\": {\n      \"x\": 51,\n      \"y\": 0,\n      \"w\": 28,\n      \"h\": 20\n    },\n    \"rotated\": false,\n    \"trimmed\": false,\n    \"spriteSourceSize\": {\n      \"x\": 0,\n      \"y\": 0,\n      \"w\": 28,\n      \"h\": 20\n    },\n    \"sourceSize\": {\n      \"w\": 28,\n      \"h\": 20\n    },\n    \"filename\": \"chest.png\"\n  },\n  {\n    \"frame\": {\n      \"x\": 35,\n      \"y\": 72,\n      \"w\": 24,\n      \"h\": 18\n    },\n    \"rotated\": false,\n    \"trimmed\": false,\n    \"spriteSourceSize\": {\n      \"x\": 0,\n      \"y\": 0,\n      \"w\": 24,\n      \"h\": 18\n    },\n    \"sourceSize\": {\n      \"w\": 24,\n      \"h\": 18\n    },\n    \"filename\": \"slime.png\"\n  },\n  {\n    \"frame\": {\n      \"x\": 62,\n      \"y\": 72,\n      \"w\": 18,\n      \"h\": 18\n    },\n    \"rotated\": false,\n    \"trimmed\": true,\n    \"spriteSourceSize\": {\n      \"x\": 1,\n      \"y\": 1,\n      \"w\": 18,\n      \"h\": 18\n    },\n    \"sourceSize\": {\n      \"w\": 20,\n      \"h\": 20\n    },\n    \"filename\": \"shield.png\"\n  },\n  {\n    \"frame\": {\n      \"x\": 51,\n      \"y\": 23,\n      \"w\": 10,\n      \"h\": 22\n    },\n    \"rotated\": true,\n    \"trimmed\": false,\n    \"spriteSourceSize\": {\n      \"x\": 0,\n      \"y\": 0,\n      \"w\": 10,\n      \"h\": 22\n    },\n    \"sourceSize\": {\n      \"w\": 10,\n      \"h\": 22\n    },\n    \"filename\": \"torch.png\"\n  },\n  {\n    \"frame\": {\n      \"x\": 68,\n      \"y\": 36,\n      \"w\": 9,\n      \"h\": 14\n    },\n    \"rotated\": false,\n    \"trimmed\": false,\n    \"spriteSourceSize\": {\n      \"x\": 0,\n      \"y\": 0,\n      \"w\": 9,\n      \"h\": 14\n    },\n    \"sourceSize\": {\n      \"w\": 9,\n      \"h\": 14\n    },\n    \"filename\": \"potion.png\"\n  },\n  {\n    \"frame\": {\n      \"x\": 68,\n      \"y\": 53,\n      \"w\": 6,\n      \"h\": 16\n    },\n    \"rotated\": false,\n    \"trimmed\": false,\n    \"spriteSourceSize\": {\n      \"x\": 0,\n      \"y\": 0,\n      \"w\": 6,\n      \"h\": 16\n    },\n    \"sourceSize\": {\n      \"w\": 6,\n      \"h\": 16\n    },\n    \"filename\": \"key.png\"\n  },\n  {\n    \"frame\": {\n      \"x\": 0,\n      \"y\": 74,\n      \"w\": 10,\n      \"h\": 9\n    },\n    \"rotated\": false,\n    \"trimmed\": true,\n    \"spriteSourceSize\": {\n      \"x\": 1,\n      \"y\": 1,\n      \"w\": 10,\n      \"h\": 9\n    },\n    \"sourceSize\": {\n      \"w\": 12,\n      \"h\": 11\n    },\n    \"filename\": \"heart.png\"\n  },\n  {\n    \"frame\": {\n      \"x\": 13,\n      \"y\": 74,\n      \"w\": 8,\n      \"h\": 8\n    },\n    \"rotated\": false,\n    \"trimmed\": false,\n    \"spriteSourceSize\": {\n      \"x\": 0,\n      \"y\": 0,\n      \"w\": 8,\n      \"h\": 8\n    },\n    \"sourceSize\": {\n      \"w\": 8,\n      \"h\": 8\n    },\n    \"filename\": \"coin.png\"\n  },\n  {\n    \"frame\": {\n      \"x\": 76,\n      \"y\": 23,\n      \"w\": 5,\n      \"h\": 5\n    },\n    \"rotated\": false,\n    \"trimmed\": true,\n    \"spriteSourceSize\": {\n      \"x\": 1,\n      \"y\": 1,\n      \"w\": 5,\n      \"h\": 5\n    },\n    \"sourceSize\": {\n      \"w\": 7,\n      \"h\": 7\n    },\n    \"filename\": \"gem.png\"\n  }\n]"
+    }
+  ],
+  "warnings": [],
+  "unplacedCount": 0,
+  "trimSummary": [
+    {
+      "name": "hero-idle",
+      "trimmed": false,
+      "width": 32,
+      "height": 32
+    },
+    {
+      "name": "hero-run",
+      "trimmed": true,
+      "width": 30,
+      "height": 30
+    },
+    {
+      "name": "slime",
+      "trimmed": false,
+      "width": 24,
+      "height": 18
+    },
+    {
+      "name": "coin",
+      "trimmed": false,
+      "width": 8,
+      "height": 8
+    },
+    {
+      "name": "heart",
+      "trimmed": true,
+      "width": 10,
+      "height": 9
+    },
+    {
+      "name": "key",
+      "trimmed": false,
+      "width": 6,
+      "height": 16
+    },
+    {
+      "name": "torch",
+      "trimmed": false,
+      "width": 10,
+      "height": 22
+    },
+    {
+      "name": "shield",
+      "trimmed": true,
+      "width": 18,
+      "height": 18
+    },
+    {
+      "name": "potion",
+      "trimmed": false,
+      "width": 9,
+      "height": 14
+    },
+    {
+      "name": "map",
+      "trimmed": false,
+      "width": 48,
+      "height": 36
+    },
+    {
+      "name": "gem",
+      "trimmed": true,
+      "width": 5,
+      "height": 5
+    },
+    {
+      "name": "chest",
+      "trimmed": false,
+      "width": 28,
+      "height": 20
+    }
+  ]
+}

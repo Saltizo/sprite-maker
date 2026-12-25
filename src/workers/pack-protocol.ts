@@ -102,6 +102,25 @@ export interface PackAtlasFailure {
 
 export type PackAtlasResponse = PackAtlasSuccess | PackAtlasFailure;
 
+/**
+ * Worker → main thread: incremental progress of one in-flight run (WP7).
+ * Emitted per work unit (per sprite in trim/render, per bin in encode) and
+ * correlated by `id` like the responses. Purely additive: older clients
+ * that ignore unknown `kind`s keep working unchanged.
+ */
+export type PackProgressPhase = 'trim' | 'pack' | 'render' | 'encode';
+
+export interface PackWorkerProgress {
+  kind: 'pack-progress';
+  id: PackRequestId;
+  /** Pipeline phase the unit belongs to. */
+  phase: PackProgressPhase;
+  /** Work units completed so far in this phase. */
+  completed: number;
+  /** Total work units in this phase. */
+  total: number;
+}
+
 /** Worker → main thread: liveness/capability probe result. */
 export interface PackWorkerReady {
   kind: 'pack-ready';
@@ -117,4 +136,5 @@ export type PackWorkerMessage =
   | PackAtlasRequest
   | PackPingRequest
   | PackAtlasResponse
-  | PackWorkerReady;
+  | PackWorkerReady
+  | PackWorkerProgress;

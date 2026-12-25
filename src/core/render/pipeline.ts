@@ -20,6 +20,7 @@ import { packSprites, type PackBin, type PackOptions, type PackResult } from '..
 import { trimToPixels, type RgbaImage, type TrimInfo } from '../trim';
 import { renderAtlas } from './composite';
 import type { RenderCanvas, RenderDeps, RenderImageFormat } from './types';
+import type { PackProgressPhase } from '../../workers/pack-protocol';
 
 /** One sprite entering the pipeline: decoded pixels plus naming metadata. */
 export interface PipelineSpriteInput {
@@ -54,6 +55,12 @@ export interface PipelineOptions {
    * fallback yields to the event loop / rAF (SPEC §7.6). Workers omit it.
    */
   yieldStep?: () => Promise<void>;
+  /**
+   * WP7 incremental progress (SPEC §7.6): called as work units complete in
+   * each phase — per sprite in trim/render, once per pack call, per bin in
+   * encode. Purely informational; does not affect output determinism.
+   */
+  onProgress?: (phase: PackProgressPhase, completed: number, total: number) => void;
 }
 
 /** Per-sprite pipeline metadata (trim results echoed for UI/export). */
@@ -134,8 +141,10 @@ export async function runPackPipeline(
 
   // 1) Trim every sprite (SPEC §5.3) — yields between sprites when asked.
   const trimEnabled = options.trim ?? true;
+  const onProgress = options.onProgress;
   const trimmed: RgbaImage[] = [];
   const spriteResults: PipelineSpriteResult[] = [];
+  onProgress?.('trim', 0, inputs.length);
   for (let i = 0; i < inputs.length; i += 1) {
     const input = inputs[i];
     if (trimEnabled) {
@@ -161,6 +170,7 @@ export async function runPackPipeline(
         keepOriginalSize,
       });
     }
+    onProgress?.('trim', i + 1, inputs.length);
     if (options.yieldStep) await options.yieldStep();
   }
 
@@ -171,13 +181,18 @@ export async function runPackPipeline(
     height: trimmed[index].height,
     sourceIndex: index,
   }));
+  onProgress?.('pack', 0, 1);
   const pack = packSprites(packSpritesInput, options.pack);
+  onProgress?.('pack', 1, 1);
 
   // 3) Composite every bin (SPEC §5.5/§5.6). Scale is already baked into
   // the placements' source dimensions by the packer, so the compositor
   // only needs the smoothing flag.
   const atlases = renderAtlas(pack.bins, trimmed, deps, {
     nearestNeighbour: pack.nearestNeighbour,
+    onPlacementProgress: onProgress
+      ? (completed, total) => onProgress('render', completed, total)
+      : undefined,
   });
 
   // 4) Encode + describe each atlas (SPEC §6.1/§6.2) — yields between bins.
@@ -200,7 +215,9 @@ export async function runPackPipeline(
       scale: pack.scale,
     };
 
+    onProgress?.('encode', i, atlases.length);
     const image = await deps.encode(atlas.canvas, imageFormat, options.webpQuality);
+    onProgress?.('encode', i + 1, atlases.length);
 
     const result: PipelineAtlasResult = {
       number,

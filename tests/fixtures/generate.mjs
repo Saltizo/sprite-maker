@@ -8,7 +8,7 @@
  * Regenerate: `node tests/fixtures/generate.mjs`
  */
 
-import { deflateSync } from 'node:zlib';
+import { deflateRawSync, deflateSync } from 'node:zlib';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -109,3 +109,148 @@ writeFileSync(
 );
 
 console.log('Wrote fixtures: red-square.png green-square.png blue-tall.png yellow-dot.png notes.txt');
+
+// ---- WP7 large set: 600 deterministic sprites (SPEC §7.6) ----------------
+//
+// Dimensions/pixels mirror `tests/fixtures/largeSet.ts` (mulberry32 + the
+// same spec loop) — keep both in sync; the unit tests cross-verify the
+// committed ZIP against that module. Output:
+//   public/fixtures/large-600.zip   (STORE entries, deterministic bytes)
+//   tests/fixtures/large-manifest.json (dims + utilisation for assertions)
+
+/** mulberry32 — identical to tests/fixtures/largeSet.ts. */
+function mulberry32(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+const LARGE_SEED = 20261225;
+const LARGE_COUNT = 600;
+const CAPACITY = 2048 * 2048;
+
+function largeSetSpecs() {
+  const rand = mulberry32(LARGE_SEED);
+  const specs = [];
+  for (let i = 0; i < LARGE_COUNT; i += 1) {
+    const large = rand() < 0.47;
+    const side = large ? 64 + Math.floor(rand() * 97) : 8 + Math.floor(rand() * 41);
+    specs.push({ index: i, name: `large-${String(i).padStart(3, '0')}.png`, width: side, height: side });
+  }
+  return specs;
+}
+
+function largeSetPixelAt(index, x, y, width, height) {
+  const bordered = index % 3 === 0;
+  if (bordered && (x < 2 || y < 2 || x >= width - 2 || y >= height - 2)) {
+    return [0, 0, 0, 0];
+  }
+  const c1 = [(index * 37) & 0xff, (index * 91) & 0xff, (index * 53) & 0xff];
+  const c2 = [(index * 17 + 40) & 0xff, (index * 29 + 90) & 0xff, (index * 61 + 10) & 0xff];
+  const stripe = ((x + y) >> 3) % 2 === 0 ? c1 : c2;
+  return [stripe[0], stripe[1], stripe[2], 255];
+}
+
+/** Minimal ZIP writer (DEFLATE method 8, fixed DOS date) — deterministic. */
+function makeZip(entries) {
+  const locals = [];
+  const centrals = [];
+  let offset = 0;
+  for (const { name, data } of entries) {
+    const nameBytes = Buffer.from(name, 'utf8');
+    const crc = crc32(data);
+    // ZIP method 8 stores *raw* deflate (RFC1951) — not the zlib wrapper
+    // (RFC1950) that deflateSync produces for PNG IDAT.
+    const deflated = deflateRawSync(data, { level: 9 });
+    const local = Buffer.alloc(30);
+    local.writeUInt32LE(0x04034b50, 0);
+    local.writeUInt16LE(20, 4); // version needed
+    local.writeUInt16LE(0, 6); // flags
+    local.writeUInt16LE(8, 8); // method: deflate
+    local.writeUInt16LE(0, 10); // mod time (fixed 00:00:00)
+    local.writeUInt16LE(0x21, 12); // mod date: 1980-01-01
+    local.writeUInt32LE(crc, 14);
+    local.writeUInt32LE(deflated.length, 18);
+    local.writeUInt32LE(data.length, 22);
+    local.writeUInt16LE(nameBytes.length, 26);
+    local.writeUInt16LE(0, 28);
+    locals.push(local, nameBytes, deflated);
+
+    const central = Buffer.alloc(46);
+    central.writeUInt32LE(0x02014b50, 0);
+    central.writeUInt16LE(20, 4); // version made by
+    central.writeUInt16LE(20, 6); // version needed
+    central.writeUInt16LE(0, 8); // flags
+    central.writeUInt16LE(8, 10); // method: deflate
+    central.writeUInt16LE(0, 12); // time
+    central.writeUInt16LE(0x21, 14); // date
+    central.writeUInt32LE(crc, 16);
+    central.writeUInt32LE(deflated.length, 20);
+    central.writeUInt32LE(data.length, 24);
+    central.writeUInt16LE(nameBytes.length, 28);
+    central.writeUInt16LE(0, 30); // extra
+    central.writeUInt16LE(0, 32); // comment
+    central.writeUInt16LE(0, 34); // disk start
+    central.writeUInt16LE(0, 36); // internal attrs
+    central.writeUInt32LE(0, 38); // external attrs
+    central.writeUInt32LE(offset, 42); // local header offset
+    centrals.push(central, nameBytes);
+
+    offset += local.length + nameBytes.length + deflated.length;
+  }
+
+  const centralDir = Buffer.concat(centrals);
+  const eocd = Buffer.alloc(22);
+  eocd.writeUInt32LE(0x06054b50, 0);
+  eocd.writeUInt16LE(0, 4); // disk
+  eocd.writeUInt16LE(0, 6); // disk with CD
+  eocd.writeUInt16LE(entries.length, 8); // entries on disk
+  eocd.writeUInt16LE(entries.length, 10); // total entries
+  eocd.writeUInt32LE(centralDir.length, 12);
+  eocd.writeUInt32LE(offset, 16); // CD offset
+  eocd.writeUInt16LE(0, 20); // comment length
+  return Buffer.concat([...locals, centralDir, eocd]);
+}
+
+const largeSpecs = largeSetSpecs();
+const largeEntries = largeSpecs.map((spec) => ({
+  name: spec.name,
+  data: makePng(spec.width, spec.height, (x, y) =>
+    largeSetPixelAt(spec.index, x, y, spec.width, spec.height),
+  ),
+}));
+
+const zipPath = join(outDir, 'large-600.zip');
+const zipBuffer = makeZip(largeEntries);
+writeFileSync(zipPath, zipBuffer);
+
+const totalPixels = largeSpecs.reduce((sum, s) => sum + s.width * s.height, 0);
+const utilization = totalPixels / CAPACITY;
+writeFileSync(
+  join(here, 'large-manifest.json'),
+  `${JSON.stringify(
+    {
+      seed: LARGE_SEED,
+      count: LARGE_COUNT,
+      capacity: { maxWidth: 2048, maxHeight: 2048 },
+      totalSourcePixels: totalPixels,
+      utilization: Math.round(utilization * 1e6) / 1e6,
+      sprites: largeSpecs.map(({ name, width, height }) => ({ name, width, height })),
+    },
+    null,
+    2,
+  )}\n`,
+  'utf8',
+);
+
+const zipBytes = largeEntries.reduce((sum, e) => sum + e.data.length, 0);
+console.log(
+  `Wrote large set: ${LARGE_COUNT} sprites → ${zipPath} ` +
+    `(${(zipBuffer.length / 1024).toFixed(1)} KB zipped, ${(zipBytes / 1024 / 1024).toFixed(1)} MB raw PNG bytes, ` +
+    `utilisation ${(utilization * 100).toFixed(1)}% of 2048²)`,
+);

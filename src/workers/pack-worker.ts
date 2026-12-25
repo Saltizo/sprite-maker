@@ -27,6 +27,7 @@ import type {
   PackPingRequest,
   PackWorkerAtlas,
   PackWorkerMessage,
+  PackWorkerProgress,
 } from './pack-protocol';
 
 /**
@@ -97,6 +98,18 @@ async function handlePack(req: PackAtlasRequest): Promise<void> {
         jsonFormats: req.jsonFormats,
         imageFormat: req.imageFormat,
         webpQuality: req.webpQuality,
+        // WP7: incremental progress back to the main thread (id-correlated,
+        // additive protocol kind). Small plain objects — cheap to post per
+        // work unit even for large sets.
+        onProgress: (phase, completed, total) => {
+          ctx.postMessage({
+            kind: 'pack-progress',
+            id: req.id,
+            phase,
+            completed,
+            total,
+          } satisfies PackWorkerProgress);
+        },
       },
       deps,
     );
