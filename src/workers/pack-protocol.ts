@@ -35,6 +35,8 @@ export interface PackAtlasRequest {
   pack: PackOptions;
   /** Keep trimmed pixels centred at original dimensions (SPEC §5.3). */
   keepOriginalSize?: boolean;
+  /** Trim transparent borders (SPEC §5.3); default true. */
+  trim?: boolean;
   /** JSON schemas to emit per atlas; default `['hash']` (SPEC §6.2). */
   jsonFormats?: AtlasJsonFormat[];
   /** Atlas image format; default `png` (SPEC §6.1). */

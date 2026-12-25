@@ -37,6 +37,12 @@ export interface PipelineOptions {
   pack: PackOptions;
   /** Keep trimmed pixels centred at original dimensions (SPEC §5.3). */
   keepOriginalSize?: boolean;
+  /**
+   * Trim transparent borders (SPEC §5.3). Default true. When false, sprites
+   * are packed/composited at their full source size and the per-sprite
+   * metadata reports `trimmed: false` with a full-extent rect.
+   */
+  trim?: boolean;
   /** JSON schemas to emit per atlas; default `['hash']` (SPEC §6.2). */
   jsonFormats?: readonly AtlasJsonFormat[];
   /** Atlas image format; default `png` (SPEC §6.1). */
@@ -127,17 +133,34 @@ export async function runPackPipeline(
   const jsonFormats: readonly AtlasJsonFormat[] = options.jsonFormats ?? ['hash'];
 
   // 1) Trim every sprite (SPEC §5.3) — yields between sprites when asked.
+  const trimEnabled = options.trim ?? true;
   const trimmed: RgbaImage[] = [];
   const spriteResults: PipelineSpriteResult[] = [];
   for (let i = 0; i < inputs.length; i += 1) {
     const input = inputs[i];
-    const trimmedPixels = trimToPixels(input.pixels, { keepOriginalSize });
-    trimmed.push({ data: trimmedPixels.data, width: trimmedPixels.width, height: trimmedPixels.height });
-    spriteResults.push({
-      name: input.name,
-      trim: trimmedPixels.info,
-      keepOriginalSize,
-    });
+    if (trimEnabled) {
+      const trimmedPixels = trimToPixels(input.pixels, { keepOriginalSize });
+      trimmed.push({ data: trimmedPixels.data, width: trimmedPixels.width, height: trimmedPixels.height });
+      spriteResults.push({
+        name: input.name,
+        trim: trimmedPixels.info,
+        keepOriginalSize,
+      });
+    } else {
+      // Trim disabled: pass the source pixels through untouched and report
+      // a full-extent, untrimmed rect (SPEC §5.3 on/off variant).
+      trimmed.push({ data: input.pixels.data, width: input.pixels.width, height: input.pixels.height });
+      spriteResults.push({
+        name: input.name,
+        trim: {
+          rect: { x: 0, y: 0, w: input.pixels.width, h: input.pixels.height },
+          trimmed: false,
+          sourceWidth: input.pixels.width,
+          sourceHeight: input.pixels.height,
+        },
+        keepOriginalSize,
+      });
+    }
     if (options.yieldStep) await options.yieldStep();
   }
 

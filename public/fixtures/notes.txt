@@ -1,0 +1,1 @@
+Not an image — the smoke spec uses this to verify per-file error isolation (SPEC §2-J6).

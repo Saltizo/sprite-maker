@@ -93,6 +93,7 @@ async function handlePack(req: PackAtlasRequest): Promise<void> {
       {
         pack: req.pack,
         keepOriginalSize: req.keepOriginalSize,
+        trim: req.trim,
         jsonFormats: req.jsonFormats,
         imageFormat: req.imageFormat,
         webpQuality: req.webpQuality,

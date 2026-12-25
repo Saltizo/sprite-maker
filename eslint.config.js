@@ -37,7 +37,7 @@ export default defineConfig([
 
   // Node-environment files (configs, tooling, tests).
   {
-    files: ['tests/**/*.{ts,tsx}', 'vite.config.ts', 'playwright.config.ts', 'eslint.config.js'],
+    files: ['tests/**/*.{ts,tsx,mjs}', 'vite.config.ts', 'playwright.config.ts', 'eslint.config.js'],
     languageOptions: {
       globals: { ...globals.node },
     },

@@ -100,6 +100,8 @@ export interface PackAtlasOptions {
   pack: PackOptions;
   /** Keep trimmed pixels centred at original dimensions (SPEC §5.3). */
   keepOriginalSize?: boolean;
+  /** Trim transparent borders (SPEC §5.3); default true. */
+  trim?: boolean;
   /** JSON schemas per atlas; default `['hash']` (SPEC §6.2). */
   jsonFormats?: readonly AtlasJsonFormat[];
   /** Atlas image format; default `png` (SPEC §6.1). */
@@ -211,6 +213,7 @@ async function packViaMainThread(
   const result = await packOnMainThread(inputs, {
     pack: options.pack,
     keepOriginalSize: options.keepOriginalSize,
+    trim: options.trim,
     jsonFormats: options.jsonFormats,
     imageFormat: options.imageFormat,
     webpQuality: options.webpQuality,
@@ -244,6 +247,7 @@ async function packViaWorker(
       sprites,
       pack: options.pack,
       keepOriginalSize: options.keepOriginalSize,
+      trim: options.trim,
       jsonFormats: options.jsonFormats ? [...options.jsonFormats] : undefined,
       imageFormat: options.imageFormat,
       webpQuality: options.webpQuality,
