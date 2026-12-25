@@ -1,0 +1,206 @@
+{
+  "id": "multibin",
+  "sprites": [
+    {
+      "name": "tall",
+      "fileName": "tall.png",
+      "width": 6,
+      "height": 16,
+      "color": [
+        255,
+        0,
+        0,
+        255
+      ],
+      "recipe": "solid"
+    },
+    {
+      "name": "wide",
+      "fileName": "wide.png",
+      "width": 16,
+      "height": 6,
+      "color": [
+        0,
+        255,
+        0,
+        255
+      ],
+      "recipe": "bordered"
+    },
+    {
+      "name": "block",
+      "fileName": "block.png",
+      "width": 8,
+      "height": 8,
+      "color": [
+        0,
+        0,
+        255,
+        255
+      ],
+      "recipe": "center-dot"
+    },
+    {
+      "name": "dot",
+      "fileName": "dot.png",
+      "width": 4,
+      "height": 4,
+      "color": [
+        255,
+        255,
+        0,
+        255
+      ],
+      "recipe": "solid"
+    }
+  ],
+  "pack": {
+    "mode": "maxrects",
+    "maxWidth": 16,
+    "maxHeight": 16,
+    "padding": 2,
+    "extrude": 2,
+    "scale": 1,
+    "nearestNeighbour": true,
+    "allowRotation": true,
+    "multiBin": true
+  },
+  "jsonFormats": [
+    "hash",
+    "array"
+  ],
+  "atlases": [
+    {
+      "number": 1,
+      "width": 14,
+      "height": 16,
+      "imageName": "atlas-1.png",
+      "pixelsB64": "/wAA//8AAP//AAD//wAA//8AAP//AAD//wAA//8AAP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP//AAD//wAA//8AAP//AAD//wAA//8AAP//AAD//wAA/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A//8AAP//AAD//wAA//8AAP//AAD//wAA//8AAP//AAD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD//wAA//8AAP//AAD//wAA//8AAP//AAD//wAA//8AAP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP//AAD//wAA//8AAP//AAD//wAA//8AAP//AAD//wAA/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A//8AAP//AAD//wAA//8AAP//AAD//wAA//8AAP//AAD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD//wAA//8AAP//AAD//wAA//8AAP//AAD//wAA//8AAP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP//AAD//wAA//8AAP//AAD//wAA//8AAP//AAD//wAA/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A//8AAP//AAD//wAA//8AAP//AAD//wAA//8AAP//AAD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD//wAA//8AAP//AAD//wAA//8AAP//AAD//wAA//8AAP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP//AAD//wAA//8AAP//AAD//wAA//8AAP//AAD//wAA/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A//8AAP//AAD//wAA//8AAP//AAD//wAA//8AAP//AAD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD//wAA//8AAP//AAD//wAA//8AAP//AAD//wAA//8AAP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP//AAD//wAA//8AAP//AAD//wAA//8AAP//AAD//wAA/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A//8AAP//AAD//wAA//8AAP//AAD//wAA//8AAP//AAD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD//wAA//8AAP//AAD//wAA//8AAP//AAD//wAA//8AAP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8=",
+      "hashJsonName": "atlas-1.json",
+      "hashJson": "{\n  \"frames\": {\n    \"tall\": {\n      \"frame\": {\n        \"x\": 0,\n        \"y\": 0,\n        \"w\": 6,\n        \"h\": 16\n      },\n      \"rotated\": false,\n      \"trimmed\": false,\n      \"spriteSourceSize\": {\n        \"x\": 0,\n        \"y\": 0,\n        \"w\": 6,\n        \"h\": 16\n      },\n      \"sourceSize\": {\n        \"w\": 6,\n        \"h\": 16\n      }\n    },\n    \"wide\": {\n      \"frame\": {\n        \"x\": 10,\n        \"y\": 0,\n        \"w\": 14,\n        \"h\": 4\n      },\n      \"rotated\": true,\n      \"trimmed\": true,\n      \"spriteSourceSize\": {\n        \"x\": 1,\n        \"y\": 1,\n        \"w\": 14,\n        \"h\": 4\n      },\n      \"sourceSize\": {\n        \"w\": 16,\n        \"h\": 6\n      }\n    }\n  },\n  \"meta\": {\n    \"app\": \"sprite-maker\",\n    \"version\": \"1\",\n    \"image\": \"atlas-1.png\",\n    \"format\": \"RGBA8888\",\n    \"size\": {\n      \"w\": 14,\n      \"h\": 16\n    },\n    \"scale\": 1\n  }\n}",
+      "arrayJsonName": "atlas-1-array.json",
+      "arrayJson": "[\n  {\n    \"frame\": {\n      \"x\": 0,\n      \"y\": 0,\n      \"w\": 6,\n      \"h\": 16\n    },\n    \"rotated\": false,\n    \"trimmed\": false,\n    \"spriteSourceSize\": {\n      \"x\": 0,\n      \"y\": 0,\n      \"w\": 6,\n      \"h\": 16\n    },\n    \"sourceSize\": {\n      \"w\": 6,\n      \"h\": 16\n    },\n    \"filename\": \"tall.png\"\n  },\n  {\n    \"frame\": {\n      \"x\": 10,\n      \"y\": 0,\n      \"w\": 14,\n      \"h\": 4\n    },\n    \"rotated\": true,\n    \"trimmed\": true,\n    \"spriteSourceSize\": {\n      \"x\": 1,\n      \"y\": 1,\n      \"w\": 14,\n      \"h\": 4\n    },\n    \"sourceSize\": {\n      \"w\": 16,\n      \"h\": 6\n    },\n    \"filename\": \"wide.png\"\n  }\n]",
+      "placements": [
+        {
+          "name": "tall",
+          "x": 0,
+          "y": 0,
+          "width": 6,
+          "height": 16,
+          "rotated": false,
+          "sourceWidth": 6,
+          "sourceHeight": 16,
+          "extrude": 2,
+          "sourceIndex": 0
+        },
+        {
+          "name": "wide",
+          "x": 10,
+          "y": 0,
+          "width": 4,
+          "height": 14,
+          "rotated": true,
+          "sourceWidth": 14,
+          "sourceHeight": 4,
+          "extrude": 2,
+          "sourceIndex": 1
+        }
+      ]
+    },
+    {
+      "number": 2,
+      "width": 16,
+      "height": 8,
+      "imageName": "atlas-2.png",
+      "pixelsB64": "AAD//wAA//8AAP//AAD//wAA//8AAP//AAD//wAA//8AAP//AAD/////AP///wD///8A////AP///wD///8A/wAA//8AAP//AAD//wAA//8AAP//AAD//wAA//8AAP//AAD//wAA/////wD///8A////AP///wD///8A////AP8AAP//AAD//wAA//8AAP//AAD//wAA//8AAP//AAD//wAA//8AAP////8A////AP///wD///8A////AP///wD/AAD//wAA//8AAP//AAD//wAA//8AAP//AAD//wAA//8AAP//AAD/////AP///wD///8A////AP///wD///8A/wAA//8AAP//AAD//wAA//8A/wD/AAD//wAA//8AAP//AAD//wAA/////wD///8A////AP///wD///8A////AP8AAP//AAD//wAA//8AAP//AAD//wAA//8AAP//AAD//wAA//8AAP////8A////AP///wD///8A////AP///wD/AAD//wAA//8AAP//AAD//wAA//8AAP//AAD//wAA//8AAP//AAD//wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//8AAP//AAD//wAA//8AAP//AAD//wAA//8AAP//AAD//wAA//8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+      "hashJsonName": "atlas-2.json",
+      "hashJson": "{\n  \"frames\": {\n    \"block\": {\n      \"frame\": {\n        \"x\": 0,\n        \"y\": 0,\n        \"w\": 8,\n        \"h\": 8\n      },\n      \"rotated\": false,\n      \"trimmed\": false,\n      \"spriteSourceSize\": {\n        \"x\": 0,\n        \"y\": 0,\n        \"w\": 8,\n        \"h\": 8\n      },\n      \"sourceSize\": {\n        \"w\": 8,\n        \"h\": 8\n      }\n    },\n    \"dot\": {\n      \"frame\": {\n        \"x\": 12,\n        \"y\": 0,\n        \"w\": 4,\n        \"h\": 4\n      },\n      \"rotated\": false,\n      \"trimmed\": false,\n      \"spriteSourceSize\": {\n        \"x\": 0,\n        \"y\": 0,\n        \"w\": 4,\n        \"h\": 4\n      },\n      \"sourceSize\": {\n        \"w\": 4,\n        \"h\": 4\n      }\n    }\n  },\n  \"meta\": {\n    \"app\": \"sprite-maker\",\n    \"version\": \"1\",\n    \"image\": \"atlas-2.png\",\n    \"format\": \"RGBA8888\",\n    \"size\": {\n      \"w\": 16,\n      \"h\": 8\n    },\n    \"scale\": 1\n  }\n}",
+      "arrayJsonName": "atlas-2-array.json",
+      "arrayJson": "[\n  {\n    \"frame\": {\n      \"x\": 0,\n      \"y\": 0,\n      \"w\": 8,\n      \"h\": 8\n    },\n    \"rotated\": false,\n    \"trimmed\": false,\n    \"spriteSourceSize\": {\n      \"x\": 0,\n      \"y\": 0,\n      \"w\": 8,\n      \"h\": 8\n    },\n    \"sourceSize\": {\n      \"w\": 8,\n      \"h\": 8\n    },\n    \"filename\": \"block.png\"\n  },\n  {\n    \"frame\": {\n      \"x\": 12,\n      \"y\": 0,\n      \"w\": 4,\n      \"h\": 4\n    },\n    \"rotated\": false,\n    \"trimmed\": false,\n    \"spriteSourceSize\": {\n      \"x\": 0,\n      \"y\": 0,\n      \"w\": 4,\n      \"h\": 4\n    },\n    \"sourceSize\": {\n      \"w\": 4,\n      \"h\": 4\n    },\n    \"filename\": \"dot.png\"\n  }\n]",
+      "placements": [
+        {
+          "name": "block",
+          "x": 0,
+          "y": 0,
+          "width": 8,
+          "height": 8,
+          "rotated": false,
+          "sourceWidth": 8,
+          "sourceHeight": 8,
+          "extrude": 2,
+          "sourceIndex": 2
+        },
+        {
+          "name": "dot",
+          "x": 12,
+          "y": 0,
+          "width": 4,
+          "height": 4,
+          "rotated": false,
+          "sourceWidth": 4,
+          "sourceHeight": 4,
+          "extrude": 2,
+          "sourceIndex": 3
+        }
+      ]
+    }
+  ],
+  "spriteTrims": [
+    {
+      "name": "tall",
+      "trim": {
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 6,
+          "h": 16
+        },
+        "trimmed": false,
+        "sourceWidth": 6,
+        "sourceHeight": 16
+      }
+    },
+    {
+      "name": "wide",
+      "trim": {
+        "rect": {
+          "x": 1,
+          "y": 1,
+          "w": 14,
+          "h": 4
+        },
+        "trimmed": true,
+        "sourceWidth": 16,
+        "sourceHeight": 6
+      }
+    },
+    {
+      "name": "block",
+      "trim": {
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 8,
+          "h": 8
+        },
+        "trimmed": false,
+        "sourceWidth": 8,
+        "sourceHeight": 8
+      }
+    },
+    {
+      "name": "dot",
+      "trim": {
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 4,
+          "h": 4
+        },
+        "trimmed": false,
+        "sourceWidth": 4,
+        "sourceHeight": 4
+      }
+    }
+  ]
+}

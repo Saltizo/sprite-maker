@@ -1,0 +1,115 @@
+{
+  "id": "extrude-overlap",
+  "sprites": [
+    {
+      "name": "left",
+      "fileName": "left.png",
+      "width": 4,
+      "height": 4,
+      "color": [
+        255,
+        0,
+        0,
+        255
+      ],
+      "recipe": "solid"
+    },
+    {
+      "name": "right",
+      "fileName": "right.png",
+      "width": 4,
+      "height": 4,
+      "color": [
+        0,
+        0,
+        255,
+        255
+      ],
+      "recipe": "solid"
+    }
+  ],
+  "pack": {
+    "mode": "grid",
+    "maxWidth": 32,
+    "maxHeight": 32,
+    "padding": 1,
+    "extrude": 2,
+    "scale": 1,
+    "nearestNeighbour": true,
+    "allowRotation": false,
+    "multiBin": false
+  },
+  "jsonFormats": [
+    "hash",
+    "array"
+  ],
+  "atlases": [
+    {
+      "number": 1,
+      "width": 11,
+      "height": 4,
+      "imageName": "atlas-1.png",
+      "pixelsB64": "/wAA//8AAP//AAD//wAA//8AAP8AAP//AAD//wAA//8AAP//AAD//wAA////AAD//wAA//8AAP//AAD//wAA/wAA//8AAP//AAD//wAA//8AAP//AAD///8AAP//AAD//wAA//8AAP//AAD/AAD//wAA//8AAP//AAD//wAA//8AAP///wAA//8AAP//AAD//wAA//8AAP8AAP//AAD//wAA//8AAP//AAD//wAA//8=",
+      "hashJsonName": "atlas-1.json",
+      "hashJson": "{\n  \"frames\": {\n    \"left\": {\n      \"frame\": {\n        \"x\": 0,\n        \"y\": 0,\n        \"w\": 4,\n        \"h\": 4\n      },\n      \"rotated\": false,\n      \"trimmed\": false,\n      \"spriteSourceSize\": {\n        \"x\": 0,\n        \"y\": 0,\n        \"w\": 4,\n        \"h\": 4\n      },\n      \"sourceSize\": {\n        \"w\": 4,\n        \"h\": 4\n      }\n    },\n    \"right\": {\n      \"frame\": {\n        \"x\": 7,\n        \"y\": 0,\n        \"w\": 4,\n        \"h\": 4\n      },\n      \"rotated\": false,\n      \"trimmed\": false,\n      \"spriteSourceSize\": {\n        \"x\": 0,\n        \"y\": 0,\n        \"w\": 4,\n        \"h\": 4\n      },\n      \"sourceSize\": {\n        \"w\": 4,\n        \"h\": 4\n      }\n    }\n  },\n  \"meta\": {\n    \"app\": \"sprite-maker\",\n    \"version\": \"1\",\n    \"image\": \"atlas-1.png\",\n    \"format\": \"RGBA8888\",\n    \"size\": {\n      \"w\": 11,\n      \"h\": 4\n    },\n    \"scale\": 1\n  }\n}",
+      "arrayJsonName": "atlas-1-array.json",
+      "arrayJson": "[\n  {\n    \"frame\": {\n      \"x\": 0,\n      \"y\": 0,\n      \"w\": 4,\n      \"h\": 4\n    },\n    \"rotated\": false,\n    \"trimmed\": false,\n    \"spriteSourceSize\": {\n      \"x\": 0,\n      \"y\": 0,\n      \"w\": 4,\n      \"h\": 4\n    },\n    \"sourceSize\": {\n      \"w\": 4,\n      \"h\": 4\n    },\n    \"filename\": \"left.png\"\n  },\n  {\n    \"frame\": {\n      \"x\": 7,\n      \"y\": 0,\n      \"w\": 4,\n      \"h\": 4\n    },\n    \"rotated\": false,\n    \"trimmed\": false,\n    \"spriteSourceSize\": {\n      \"x\": 0,\n      \"y\": 0,\n      \"w\": 4,\n      \"h\": 4\n    },\n    \"sourceSize\": {\n      \"w\": 4,\n      \"h\": 4\n    },\n    \"filename\": \"right.png\"\n  }\n]",
+      "placements": [
+        {
+          "name": "left",
+          "x": 0,
+          "y": 0,
+          "width": 4,
+          "height": 4,
+          "rotated": false,
+          "sourceWidth": 4,
+          "sourceHeight": 4,
+          "extrude": 2,
+          "sourceIndex": 0
+        },
+        {
+          "name": "right",
+          "x": 7,
+          "y": 0,
+          "width": 4,
+          "height": 4,
+          "rotated": false,
+          "sourceWidth": 4,
+          "sourceHeight": 4,
+          "extrude": 2,
+          "sourceIndex": 1
+        }
+      ]
+    }
+  ],
+  "spriteTrims": [
+    {
+      "name": "left",
+      "trim": {
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 4,
+          "h": 4
+        },
+        "trimmed": false,
+        "sourceWidth": 4,
+        "sourceHeight": 4
+      }
+    },
+    {
+      "name": "right",
+      "trim": {
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 4,
+          "h": 4
+        },
+        "trimmed": false,
+        "sourceWidth": 4,
+        "sourceHeight": 4
+      }
+    }
+  ]
+}
