@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Deterministic v1 failure fixture (review D1 / SPEC §2-J6): invalid XML
+     (unquoted attributes, mismatched closing tag) — the image cannot be
+     loaded, so the file must surface as a per-file error row without
+     aborting the batch. Referenced by tests/e2e/conformance.spec.ts. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"><rect width=16 height=16 fill="red"></svg>

@@ -67,16 +67,38 @@ export function SpriteList() {
 
   const errorCount = entries.filter((entry) => entry.status === 'error').length;
   const includedCount = entries.filter((entry) => entry.included && entry.status !== 'error').length;
+  // Select-all/none (SPEC §3): the control tracks the packable rows — error
+  // rows carry no decoded pixels and keep their disabled checkbox.
+  const packableCount = entries.length - errorCount;
+  const allIncluded = packableCount > 0 && includedCount === packableCount;
 
   return (
     <section className="pane pane-list" aria-label="Sprite list">
       <div className="pane-header">
         <h2>Sprites</h2>
         {entries.length > 0 && (
-          <span className="pane-meta">
-            {includedCount}/{entries.length} included
-            {errorCount > 0 ? ` · ${errorCount} error${errorCount === 1 ? '' : 's'}` : ''}
-          </span>
+          <div className="pane-header-actions">
+            <span className="pane-meta">
+              {includedCount}/{entries.length} included
+              {errorCount > 0 ? ` · ${errorCount} error${errorCount === 1 ? '' : 's'}` : ''}
+            </span>
+            {packableCount > 0 && (
+              <button
+                type="button"
+                className="btn btn-small select-toggle"
+                data-testid="toggle-select-all"
+                aria-label={allIncluded ? 'Deselect all sprites' : 'Select all sprites'}
+                title={
+                  allIncluded
+                    ? 'Exclude every sprite from the atlas'
+                    : 'Include every sprite in the atlas'
+                }
+                onClick={() => actions.setAllIncluded(!allIncluded)}
+              >
+                {allIncluded ? 'Select none' : 'Select all'}
+              </button>
+            )}
+          </div>
         )}
       </div>
 
@@ -87,8 +109,8 @@ export function SpriteList() {
             Drop images, a folder, or a ZIP anywhere in the window — or use Import.
           </p>
           <p className="list-empty-hint">
-            PNG, JPEG, WebP, GIF, BMP or AVIF. Everything packs locally in your
-            browser — nothing is uploaded.
+            PNG, JPEG, WebP, GIF, BMP, SVG or AVIF. Everything packs locally in
+            your browser — nothing is uploaded.
           </p>
         </div>
       ) : (

@@ -17,7 +17,8 @@ import {
 import { ENGINE_PRESETS, type EnginePresetId } from '../core/export/presets';
 import { useAppState } from '../app/state/hooks';
 
-const IMAGE_ACCEPT = 'image/png,image/jpeg,image/webp,image/gif,image/bmp,image/avif';
+const IMAGE_ACCEPT =
+  'image/png,image/jpeg,image/webp,image/gif,image/bmp,image/avif,image/svg+xml';
 
 export function TopBar() {
   const { state, actions } = useAppState();

@@ -31,6 +31,7 @@ import {
 import {
   detectDecodeEnvironment,
   selectDecodeStrategy,
+  isSvgSource,
   decodeOnMainThread,
   decodeBatch,
   WorkerDecodeClient,
@@ -52,6 +53,96 @@ function source(name: string, bytes = 4): SpriteSource {
     mimeType: 'image/png',
     size: bytes,
     data: new Uint8Array(bytes),
+  };
+}
+
+/**
+ * Fake decode worker: records requests, answers them via `respond`.
+ * With `autoRespond`, every posted request gets a success reply on the
+ * microtask queue (for decodeBatch tests that only care about routing).
+ */
+class FakeWorker {
+  onmessage: ((event: MessageEvent<WorkerMessage>) => void) | null = null;
+  onerror: ((event: ErrorEvent) => void) | null = null;
+  readonly sent: Array<{ request: DecodeRequest; transfer: ArrayBuffer[] }> = [];
+  terminated = false;
+  autoRespond: boolean;
+
+  constructor(autoRespond = false) {
+    this.autoRespond = autoRespond;
+  }
+
+  postMessage(request: DecodeRequest, transfer: ArrayBuffer[]): void {
+    this.sent.push({ request, transfer });
+    if (!this.autoRespond) return;
+    queueMicrotask(() => {
+      this.respond({
+        kind: 'decode-result',
+        id: request.id,
+        ok: true,
+        name: request.name,
+        fileName: request.fileName,
+        width: 2,
+        height: 2,
+        bitmap: {} as ImageBitmap,
+      });
+    });
+  }
+
+  terminate(): void {
+    this.terminated = true;
+  }
+
+  respond(response: DecodeResponse): void {
+    this.onmessage?.(new MessageEvent('message', { data: response }));
+  }
+}
+
+/** Minimal `<img>` stand-in: resolves (or fails) asynchronously on `src`. */
+class FakeImage {
+  onload: (() => void) | null = null;
+  onerror: (() => void) | null = null;
+  naturalWidth: number;
+  naturalHeight: number;
+  #src = '';
+  #failLoad: boolean;
+
+  constructor(width: number, height: number, failLoad = false) {
+    this.naturalWidth = width;
+    this.naturalHeight = height;
+    this.#failLoad = failLoad;
+  }
+
+  set src(value: string) {
+    this.#src = value;
+    queueMicrotask(() => {
+      if (this.#failLoad) this.onerror?.();
+      else this.onload?.();
+    });
+  }
+
+  get src(): string {
+    return this.#src;
+  }
+}
+
+function fakeDeps(image: FakeImage, drawImage = vi.fn()): MainThreadDecodeDeps & { drawImage: ReturnType<typeof vi.fn> } {
+  const canvas = {
+    width: image.naturalWidth,
+    height: image.naturalHeight,
+    getContext: () => ({ drawImage }),
+  };
+  return {
+    createObjectURL: vi.fn(() => 'blob:fake'),
+    revokeObjectURL: vi.fn(),
+    createImage: () => image as unknown as HTMLImageElement,
+    createCanvas: (width, height) => {
+      canvas.width = width;
+      canvas.height = height;
+      return canvas as unknown as HTMLCanvasElement;
+    },
+    // No createImageBitmapFromCanvas: old-Safari shape → canvas pixels.
+    drawImage,
   };
 }
 
@@ -125,10 +216,18 @@ describe('limits (SPEC §4)', () => {
     expect(isAllowedImage('a.bin', 'image/png')).toBe(true);
   });
 
+  it('isAllowedImage accepts AVIF (review D4: advertised by picker + copy)', () => {
+    // By extension (ZIP entries carry no MIME) and by MIME type.
+    expect(isAllowedImage('a.avif', '')).toBe(true);
+    expect(isAllowedImage('a.AVIF', '')).toBe(true);
+    expect(isAllowedImage('anything.bin', 'image/avif')).toBe(true);
+  });
+
   it('guessMimeType maps v1 extensions', () => {
     expect(guessMimeType('a.png')).toBe('image/png');
     expect(guessMimeType('a.JPEG')).toBe('image/jpeg');
     expect(guessMimeType('a.svg')).toBe('image/svg+xml');
+    expect(guessMimeType('a.avif')).toBe('image/avif');
     expect(guessMimeType('a.zip')).toBe('application/octet-stream');
   });
 });
@@ -361,25 +460,6 @@ describe('decode strategy selection (SPEC §4)', () => {
 });
 
 describe('worker decode protocol', () => {
-  class FakeWorker {
-    onmessage: ((event: MessageEvent<WorkerMessage>) => void) | null = null;
-    onerror: ((event: ErrorEvent) => void) | null = null;
-    readonly sent: Array<{ request: DecodeRequest; transfer: ArrayBuffer[] }> = [];
-    terminated = false;
-
-    postMessage(request: DecodeRequest, transfer: ArrayBuffer[]): void {
-      this.sent.push({ request, transfer });
-    }
-
-    terminate(): void {
-      this.terminated = true;
-    }
-
-    respond(response: DecodeResponse): void {
-      this.onmessage?.(new MessageEvent('message', { data: response }));
-    }
-  }
-
   it('sends a typed request with a transferable buffer and maps the response', async () => {
     const worker = new FakeWorker();
     const client = new WorkerDecodeClient(() => worker as unknown as Worker);
@@ -469,48 +549,6 @@ describe('worker decode protocol', () => {
 });
 
 describe('main-thread fallback (old Safari path)', () => {
-  class FakeImage {
-    onload: (() => void) | null = null;
-    onerror: (() => void) | null = null;
-    naturalWidth: number;
-    naturalHeight: number;
-    #src = '';
-
-    constructor(width: number, height: number) {
-      this.naturalWidth = width;
-      this.naturalHeight = height;
-    }
-
-    set src(value: string) {
-      this.#src = value;
-      queueMicrotask(() => this.onload?.());
-    }
-
-    get src(): string {
-      return this.#src;
-    }
-  }
-
-  function fakeDeps(image: FakeImage, drawImage = vi.fn()): MainThreadDecodeDeps & { drawImage: ReturnType<typeof vi.fn> } {
-    const canvas = {
-      width: image.naturalWidth,
-      height: image.naturalHeight,
-      getContext: () => ({ drawImage }),
-    };
-    return {
-      createObjectURL: vi.fn(() => 'blob:fake'),
-      revokeObjectURL: vi.fn(),
-      createImage: () => image as unknown as HTMLImageElement,
-      createCanvas: (width, height) => {
-        canvas.width = width;
-        canvas.height = height;
-        return canvas as unknown as HTMLCanvasElement;
-      },
-      // No createImageBitmapFromCanvas: old-Safari shape → canvas pixels.
-      drawImage,
-    };
-  }
-
   it('decodes via Image + canvas and returns the canvas as pixels', async () => {
     const deps = fakeDeps(new FakeImage(32, 16));
     const decoded = await decodeOnMainThread(source('hero'), 8192, deps);
@@ -542,5 +580,84 @@ describe('main-thread fallback (old Safari path)', () => {
     expect(result.decoded.map((d) => d.name)).toEqual(['a', 'b']);
     expect(result.errors).toHaveLength(1);
     expect(result.errors[0].code).toBe('zero-size');
+  });
+});
+
+describe('per-file SVG routing inside a worker batch (review D1 / SPEC §4)', () => {
+  function svgSource(name: string): SpriteSource {
+    return { ...source(name), fileName: `${name}.svg`, mimeType: 'image/svg+xml' };
+  }
+
+  it('isSvgSource matches the SVG MIME type or a .svg file name', () => {
+    expect(isSvgSource('image/svg+xml', 'a.png')).toBe(true);
+    expect(isSvgSource('', 'a.svg')).toBe(true);
+    expect(isSvgSource('', 'A.SVG')).toBe(true);
+    expect(isSvgSource('image/png', 'a.png')).toBe(false);
+    expect(isSvgSource('image/avif', 'a.avif')).toBe(false);
+  });
+
+  it('routes SVG sources to main-thread rasterisation; the worker only sees rasters', async () => {
+    const worker = new FakeWorker(/* autoRespond */ true);
+    const deps = fakeDeps(new FakeImage(20, 20));
+
+    const result = await decodeBatch([source('ok'), svgSource('badge')], {
+      strategy: 'worker',
+      workerFactory: () => worker as unknown as Worker,
+      mainThreadDeps: deps,
+    });
+
+    // The worker was only ever asked for the raster format…
+    expect(worker.sent.map((sent) => sent.request.name)).toEqual(['ok']);
+    // …while the SVG went through Image + canvas at its intrinsic size.
+    expect(result.decoded.map((d) => d.name)).toEqual(['ok', 'badge']);
+    expect(result.decoded[1]).toMatchObject({ width: 20, height: 20 });
+    expect(result.errors).toHaveLength(0);
+    expect(deps.drawImage).toHaveBeenCalledTimes(1);
+    expect(deps.revokeObjectURL).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not spawn a decode worker for an all-SVG batch', async () => {
+    const deps = fakeDeps(new FakeImage(4, 4));
+    const result = await decodeBatch([svgSource('only')], {
+      strategy: 'worker',
+      workerFactory: () => {
+        throw new Error('worker must not be spawned for an all-SVG batch');
+      },
+      mainThreadDeps: deps,
+    });
+    expect(result.decoded.map((d) => d.name)).toEqual(['only']);
+    expect(result.errors).toHaveLength(0);
+  });
+
+  it('isolates a malformed SVG to its own error in a worker batch', async () => {
+    const worker = new FakeWorker(/* autoRespond */ true);
+    const deps = fakeDeps(new FakeImage(4, 4, /* failLoad */ true));
+
+    const result = await decodeBatch([source('ok'), svgSource('bad')], {
+      strategy: 'worker',
+      workerFactory: () => worker as unknown as Worker,
+      mainThreadDeps: deps,
+    });
+
+    expect(worker.sent.map((sent) => sent.request.name)).toEqual(['ok']);
+    expect(result.decoded.map((d) => d.name)).toEqual(['ok']);
+    expect(result.errors).toHaveLength(1);
+    expect(result.errors[0]).toMatchObject({ code: 'decode-failed', fileName: 'bad.svg' });
+  });
+
+  it('applies the per-file size cap to rasterised SVG dimensions', async () => {
+    const worker = new FakeWorker();
+    const deps = fakeDeps(new FakeImage(9000, 10));
+
+    const result = await decodeBatch([svgSource('huge')], {
+      strategy: 'worker',
+      workerFactory: () => worker as unknown as Worker,
+      mainThreadDeps: deps,
+    });
+
+    expect(worker.sent).toHaveLength(0);
+    expect(result.decoded).toHaveLength(0);
+    expect(result.errors).toHaveLength(1);
+    expect(result.errors[0]).toMatchObject({ code: 'size-cap-exceeded', fileName: 'huge.svg' });
   });
 });

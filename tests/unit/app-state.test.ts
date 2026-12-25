@@ -146,6 +146,36 @@ describe('reducer', () => {
     expect(next.sprites.map((s) => s.included)).toEqual([true, false]);
   });
 
+  it('setAllIncluded flips every packable row, leaves error rows excluded (review D2)', () => {
+    const bat: SpriteEntry = { ...ENTRY, id: 'bat', name: 'bat', included: false };
+    const broken: SpriteEntry = {
+      ...ENTRY,
+      id: 'broken',
+      name: 'broken',
+      status: 'error',
+      included: false,
+    };
+    const state = { ...INITIAL_STATE, sprites: [ENTRY, bat, broken] };
+
+    // "Select none": inclusion cleared across all packable rows; statuses
+    // (and the error row's disabled state) are never touched here.
+    const cleared = reducer(state, { type: 'sprite/setAllIncluded', included: false });
+    expect(cleared.sprites.map((s) => s.included)).toEqual([false, false, false]);
+    expect(cleared.sprites.map((s) => s.status)).toEqual(['ok', 'ok', 'error']);
+
+    // "Select all": packable rows re-included; the error row stays excluded.
+    const selected = reducer(cleared, { type: 'sprite/setAllIncluded', included: true });
+    expect(selected.sprites.map((s) => s.included)).toEqual([true, true, false]);
+
+    // Purity: the pre-action state is untouched.
+    expect(state.sprites.map((s) => s.included)).toEqual([true, false, false]);
+  });
+
+  it('setAllIncluded returns the same reference when nothing changes', () => {
+    const state = { ...INITIAL_STATE, sprites: [ENTRY] };
+    expect(reducer(state, { type: 'sprite/setAllIncluded', included: true })).toBe(state);
+  });
+
   it('pack/succeeded updates per-sprite trim statuses', () => {
     const output = {
       pack: {

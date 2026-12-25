@@ -150,6 +150,10 @@ export function AppStateProvider({ children }: { children: ReactNode }): React.J
         dispatch({ type: 'sprite/setIncluded', ids, included });
       },
 
+      setAllIncluded(included) {
+        dispatch({ type: 'sprite/setAllIncluded', included });
+      },
+
       select(id) {
         dispatch({ type: 'ui/select', id });
       },

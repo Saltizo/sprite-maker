@@ -121,6 +121,7 @@ export type AppAction =
   | { type: 'import/failed'; message: string }
   | { type: 'sprite/toggleInclude'; id: string }
   | { type: 'sprite/setIncluded'; ids: readonly string[]; included: boolean }
+  | { type: 'sprite/setAllIncluded'; included: boolean }
   | { type: 'ui/select'; id: string | null }
   | { type: 'ui/hover'; id: string | null }
   | { type: 'ui/toggleOverlays' }

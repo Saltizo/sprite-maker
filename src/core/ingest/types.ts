@@ -9,7 +9,8 @@
 /** Default per-file cap in pixels per side (SPEC §4, configurable). */
 export const DEFAULT_MAX_SIDE = 8192;
 
-/** Image formats accepted in v1 (SPEC §4). */
+/** Image formats accepted in v1 (SPEC §4 + review D4: AVIF is advertised
+ * by the picker/copy and decoded by Chromium, so it is allowlisted too). */
 export const DEFAULT_ALLOWED_EXTENSIONS: readonly string[] = [
   'png',
   'jpg',
@@ -18,6 +19,7 @@ export const DEFAULT_ALLOWED_EXTENSIONS: readonly string[] = [
   'bmp',
   'gif',
   'svg',
+  'avif',
 ];
 
 /** A raw source file as produced by ingest, before decoding. */

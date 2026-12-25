@@ -24,6 +24,9 @@ export function StatusBar() {
     <footer className="statusbar" role="status" aria-live="polite">
       <span className="status-message">{ui.statusMessage}</span>
       <span className={`status-phase status-phase-${pack.status}`}>{phase}</span>
+      {/* Determinism note (SPEC §3): the packer is a pure function of the
+          inputs + settings — same inputs → same output. */}
+      <span className="status-note">same inputs → same output</span>
     </footer>
   );
 }

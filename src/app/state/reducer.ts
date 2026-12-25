@@ -92,6 +92,20 @@ export function reducer(state: AppState, action: AppAction): AppState {
       return { ...state, sprites };
     }
 
+    case 'sprite/setAllIncluded': {
+      // SPEC §3 select-all/none: flip inclusion for every packable row.
+      // Error rows keep their disabled checkbox and stay excluded (they
+      // carry no decoded pixels); statuses are never touched here.
+      let changed = false;
+      const sprites = state.sprites.map((entry) => {
+        if (entry.status === 'error' || entry.included === action.included) return entry;
+        changed = true;
+        return { ...entry, included: action.included };
+      });
+      if (!changed) return state;
+      return { ...state, sprites };
+    }
+
     case 'ui/select':
       return { ...state, ui: { ...state.ui, selectedId: action.id } };
 

@@ -3,6 +3,11 @@
  * path and falls back to main-thread `Image` + `canvas.drawImage` for old
  * Safari (no `createImageBitmap`, e.g. Safari iOS < 15).
  *
+ * SVG is the one v1 format `createImageBitmap` cannot rasterise in any
+ * browser (it is a vector format), so SVG sources are routed per-file to the
+ * main-thread `Image` + `canvas` rasterisation path — at intrinsic size,
+ * satisfying SPEC §4 — even when the rest of the batch runs on the worker.
+ *
  * The Vite worker pattern `new Worker(new URL(...), { type: 'module' })`
  * keeps the worker bundler-managed. Pixel results are returned as a
  * transferred ImageBitmap on the worker path, or a canvas/ImageBitmap on the
@@ -13,6 +18,7 @@ import type { SpriteSource, IngestError, IngestErrorCode } from './ingest/types'
 import { toBlobPart } from './ingest/types';
 import { DEFAULT_MAX_SIDE } from './ingest/types';
 import { checkSizeCap } from './ingest/limits';
+import { fileExtension } from './ingest/naming';
 import type { DecodeRequest, DecodeResponse, WorkerMessage } from '../workers/protocol';
 
 /** Which decode path to use for a given environment. */
@@ -39,6 +45,27 @@ export function detectDecodeEnvironment(globalObj: unknown = globalThis): Decode
  */
 export function selectDecodeStrategy(env: DecodeEnvironment): DecodeStrategy {
   return env.workerSupported && env.createImageBitmapSupported ? 'worker' : 'main-thread';
+}
+
+/**
+ * Does this source need the main-thread `Image` + `canvas` rasterisation
+ * path? SVG does: `createImageBitmap` rejects SVG blobs in every browser,
+ * while `Image` + `canvas.drawImage` rasterises them at intrinsic size
+ * (SPEC §4). Matched by MIME type or by file extension (ZIP entries and
+ * some drop paths may lack one of the two). Pure — no DOM required.
+ */
+export function isSvgSource(mimeType: string, fileName: string): boolean {
+  return mimeType === 'image/svg+xml' || fileExtension(fileName) === 'svg';
+}
+
+/** Map an unknown decode rejection to the batch-level per-file error shape. */
+function asIngestError(reason: unknown, source: SpriteSource): IngestError {
+  if (reason instanceof DecodeError) return reason.toIngestError();
+  return {
+    code: 'decode-failed',
+    message: reason instanceof Error ? reason.message : String(reason),
+    fileName: source.fileName,
+  };
 }
 
 /** A successfully decoded sprite. `pixels` is ready for atlas compositing. */
@@ -293,23 +320,65 @@ export async function decodeBatch(
   const errors: IngestError[] = [];
 
   if (strategy === 'worker') {
-    const client = new WorkerDecodeClient(options.workerFactory ?? defaultWorkerFactory);
-    try {
-      const results = await Promise.allSettled(
-        sources.map((source) => client.decode(source, maxSide)),
-      );
-      for (const result of results) {
-        if (result.status === 'fulfilled') decoded.push(result.value);
-        else if (result.reason instanceof DecodeError) errors.push(result.reason.toIngestError());
-        else
-          errors.push({
-            code: 'decode-failed',
-            message: result.reason instanceof Error ? result.reason.message : String(result.reason),
-            fileName: '(unknown)',
-          });
+    // Per-file routing (SPEC §4 + review D1): SVG sources always take the
+    // main-thread `Image` + `canvas` rasterisation path — even when the rest
+    // of the batch runs on the worker — because `createImageBitmap` cannot
+    // rasterise SVG. The size cap and per-file error isolation apply to the
+    // rasterised result exactly as on the worker path.
+    const workerIndexes: number[] = [];
+    const svgIndexes: number[] = [];
+    sources.forEach((source, index) => {
+      if (isSvgSource(source.mimeType, source.fileName)) svgIndexes.push(index);
+      else workerIndexes.push(index);
+    });
+
+    type Slot = { kind: 'decoded'; image: DecodedImage } | { kind: 'error'; error: IngestError };
+    const slots: Array<Slot | undefined> = new Array(sources.length);
+
+    // SVG first: sequential + yielding keeps the UI responsive, exactly like
+    // the pure main-thread strategy below.
+    for (const index of svgIndexes) {
+      const source = sources[index];
+      try {
+        slots[index] = {
+          kind: 'decoded',
+          image: await decodeOnMainThread(
+            source,
+            maxSide,
+            options.mainThreadDeps ?? defaultMainThreadDeps(),
+          ),
+        };
+      } catch (err) {
+        slots[index] = { kind: 'error', error: asIngestError(err, source) };
       }
-    } finally {
-      client.close();
+      await yieldToEventLoop();
+    }
+
+    // No worker is spawned at all for an all-SVG batch.
+    if (workerIndexes.length > 0) {
+      const client = new WorkerDecodeClient(options.workerFactory ?? defaultWorkerFactory);
+      try {
+        const settled = await Promise.allSettled(
+          workerIndexes.map((index) => client.decode(sources[index], maxSide)),
+        );
+        settled.forEach((result, position) => {
+          const index = workerIndexes[position];
+          if (result.status === 'fulfilled') {
+            slots[index] = { kind: 'decoded', image: result.value };
+          } else {
+            slots[index] = { kind: 'error', error: asIngestError(result.reason, sources[index]) };
+          }
+        });
+      } finally {
+        client.close();
+      }
+    }
+
+    // Assemble in source order so the batch result stays deterministic.
+    for (const slot of slots) {
+      if (!slot) continue;
+      if (slot.kind === 'decoded') decoded.push(slot.image);
+      else errors.push(slot.error);
     }
     return { decoded, errors };
   }
@@ -320,13 +389,7 @@ export async function decodeBatch(
         await decodeOnMainThread(source, maxSide, options.mainThreadDeps ?? defaultMainThreadDeps()),
       );
     } catch (err) {
-      if (err instanceof DecodeError) errors.push(err.toIngestError());
-      else
-        errors.push({
-          code: 'decode-failed',
-          message: err instanceof Error ? err.message : String(err),
-          fileName: source.fileName,
-        });
+      errors.push(asIngestError(err, source));
     }
     await yieldToEventLoop();
   }

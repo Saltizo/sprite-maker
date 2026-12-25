@@ -116,6 +116,15 @@ body {
   white-space: nowrap;
 }
 
+/* Header-right cluster: included-count meta + select-all/none control
+   (SPEC §3 left pane). */
+.pane-header-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
 /* ---------- Responsive: stack below ~900 px (SPEC §3) ---------- */
 
 @media (max-width: 900px) {

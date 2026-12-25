@@ -56,4 +56,9 @@ describe('App shell (WP5)', () => {
       true,
     );
   });
+
+  it('shows the determinism note in the status bar (review D3, SPEC §3)', () => {
+    render(<App />);
+    expect(screen.getByText('same inputs → same output')).toBeDefined();
+  });
 });

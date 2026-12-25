@@ -40,6 +40,8 @@ export function guessMimeType(fileName: string): string {
       return 'image/gif';
     case 'svg':
       return 'image/svg+xml';
+    case 'avif':
+      return 'image/avif';
     default:
       return 'application/octet-stream';
   }

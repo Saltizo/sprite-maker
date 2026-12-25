@@ -18,6 +18,8 @@ export interface AppActions {
   dismissMemoryWarning(): void;
   toggleInclude(id: string): void;
   setIncluded(ids: readonly string[], included: boolean): void;
+  /** SPEC §3 select-all/none: flip inclusion across every packable row. */
+  setAllIncluded(included: boolean): void;
   select(id: string | null): void;
   hover(id: string | null): void;
   toggleOverlays(): void;
