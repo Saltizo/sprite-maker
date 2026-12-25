@@ -42,4 +42,13 @@ export default defineConfig([
       globals: { ...globals.node },
     },
   },
+
+  // Docs screenshot capture: Node runner whose waitForFunction predicates
+  // reference browser globals (Playwright serializes them into the page).
+  {
+    files: ['tests/screenshots/**/*.mjs'],
+    languageOptions: {
+      globals: { ...globals.node, ...globals.browser },
+    },
+  },
 ]);
