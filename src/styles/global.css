@@ -65,7 +65,9 @@ body {
 
 .app-shell {
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
+  /* Top bar / main panes / memory banner (auto-height, collapses when
+     empty) / status bar. */
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
   height: 100vh;
   height: 100dvh;
 }

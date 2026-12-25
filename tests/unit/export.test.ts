@@ -32,6 +32,9 @@ import {
   generateReadme,
   type ReadmeInfo,
 } from '../../src/core/export/zip';
+import { getEnginePreset } from '../../src/core/export/presets';
+import { buildAtlasZip } from '../../src/app/services/exportService';
+import type { PackAtlasOutput } from '../../src/core/pack-client';
 import type { PackPlacement } from '../../src/core/pack';
 import type { TrimInfo } from '../../src/core/trim';
 
@@ -255,6 +258,122 @@ describe('ZIP bundle (SPEC §6.4)', () => {
     expect(a).toContain('| Scale | 1× |');
     expect(a).toContain('| Extrude (bleed) | 2 px |');
     expect(a).toContain('rotated frames swap w/h');
+  });
+
+  it('README falls back to generic wiring notes without an engine preset', () => {
+    const readme = generateReadme(README_INFO);
+    expect(readme).toContain('## Wiring notes');
+    expect(readme).not.toContain('## Engine wiring');
+  });
+
+  it('README leads with the selected engine preset snippet (WP6, SPEC §2-J3)', () => {
+    const phaser = generateReadme({
+      ...README_INFO,
+      engine: { label: 'Phaser 3', body: getEnginePreset('phaser3').readmeBody },
+    });
+    expect(phaser).toContain('## Engine wiring — Phaser 3');
+    expect(phaser).toContain('this.load.atlas(');
+    expect(phaser).not.toContain('## Wiring notes');
+
+    const tp = generateReadme({
+      ...README_INFO,
+      engine: { label: 'TexturePacker JSON Array', body: getEnginePreset('texturepacker-array').readmeBody },
+    });
+    expect(tp).toContain('## Engine wiring — TexturePacker JSON Array');
+    expect(tp).toContain('JSON Array');
+  });
+});
+
+/* ------------------------------------------------------------------ */
+/* buildAtlasZip — ZIP contents options (WP6, SPEC §6.4)               */
+/* ------------------------------------------------------------------ */
+
+const PNG_BYTES = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+
+/** Minimal pack output for service-level ZIP tests. */
+function fakeAtlasOutput(): PackAtlasOutput {
+  return {
+    pack: {
+      mode: 'maxrects',
+      bins: [
+        {
+          index: 0,
+          width: 64,
+          height: 64,
+          placements: [
+            { name: 'hero', x: 0, y: 0, width: 32, height: 32, rotated: false, sourceWidth: 32, sourceHeight: 32 },
+          ],
+        },
+      ],
+      unplaced: [],
+      warnings: [],
+      padding: 2,
+      extrude: 0,
+      scale: 1,
+      nearestNeighbour: false,
+      allowRotation: false,
+    },
+    sprites: [],
+    atlases: [
+      {
+        number: 1,
+        width: 64,
+        height: 64,
+        imageName: 'atlas-1.png',
+        image: new Blob([PNG_BYTES], { type: 'image/png' }),
+        hashJsonName: 'atlas-1.json',
+        hashJson: '{"frames":{}}',
+        arrayJsonName: 'atlas-1-array.json',
+        arrayJson: '[]',
+      },
+    ],
+    strategy: 'worker',
+  } as unknown as PackAtlasOutput;
+}
+
+describe('buildAtlasZip (WP6 export service)', () => {
+  it('bundles images + both JSON schemas + engine README by default', async () => {
+    const { blob, fileCount } = await buildAtlasZip(fakeAtlasOutput(), {
+      enginePresetId: 'phaser3',
+    });
+    const zip = await JSZip.loadAsync(blob);
+    const names = Object.keys(zip.files).sort();
+    expect(names).toEqual([
+      'README.md',
+      'atlas-1-array.json',
+      'atlas-1.json',
+      'atlas-1.png',
+    ]);
+    expect(fileCount).toBe(4);
+    const readme = await zip.file('README.md')?.async('string');
+    expect(readme).toContain('## Engine wiring — Phaser 3');
+    expect(readme).toContain('this.load.atlas(');
+  });
+
+  it('omits README.md when the ZIP contents option is off', async () => {
+    const { blob, fileCount } = await buildAtlasZip(fakeAtlasOutput(), {
+      includeReadme: false,
+    });
+    const zip = await JSZip.loadAsync(blob);
+    expect(Object.keys(zip.files)).not.toContain('README.md');
+    expect(fileCount).toBe(3);
+  });
+
+  it('omits atlas images when the ZIP contents option is off (JSON stays)', async () => {
+    const { blob } = await buildAtlasZip(fakeAtlasOutput(), { zipIncludeImages: false });
+    const zip = await JSZip.loadAsync(blob);
+    const names = Object.keys(zip.files).sort();
+    expect(names).toEqual(['README.md', 'atlas-1-array.json', 'atlas-1.json']);
+  });
+
+  it('the texturepacker-array preset drives the array-schema README', async () => {
+    const { blob } = await buildAtlasZip(fakeAtlasOutput(), {
+      enginePresetId: 'texturepacker-array',
+    });
+    const zip = await JSZip.loadAsync(blob);
+    const readme = await zip.file('README.md')?.async('string');
+    expect(readme).toContain('## Engine wiring — TexturePacker JSON Array');
+    expect(readme).toContain('JSON Array');
   });
 });
 

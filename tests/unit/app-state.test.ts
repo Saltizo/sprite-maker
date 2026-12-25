@@ -63,6 +63,28 @@ describe('settings persistence (SPEC §6.4 / J5)', () => {
     expect(settings.trim).toBe(true); // non-boolean → default
   });
 
+  it('sanitizes WP6 preset + ZIP-content fields', () => {
+    const invalid = sanitizeSettings({
+      ...DEFAULT_SETTINGS,
+      enginePreset: 'godot',
+      includeReadme: 'no',
+      zipIncludeImages: 0,
+    });
+    expect(invalid.enginePreset).toBe(DEFAULT_SETTINGS.enginePreset);
+    expect(invalid.includeReadme).toBe(true); // non-boolean → default
+    expect(invalid.zipIncludeImages).toBe(true);
+
+    const kept = sanitizeSettings({
+      ...DEFAULT_SETTINGS,
+      enginePreset: 'texturepacker-array',
+      includeReadme: false,
+      zipIncludeImages: false,
+    });
+    expect(kept.enginePreset).toBe('texturepacker-array');
+    expect(kept.includeReadme).toBe(false);
+    expect(kept.zipIncludeImages).toBe(false);
+  });
+
   it('round-trips through a storage implementation', () => {
     const storage = memoryStorage();
     const settings = sanitizeSettings({ ...DEFAULT_SETTINGS, layoutMode: 'shelf', scale: 2 });
@@ -168,6 +190,45 @@ describe('reducer', () => {
     expect(next.importGeneration).toBe(4);
     expect(next.pack.status).toBe('idle');
     expect(next.project).toBeNull();
+  });
+
+  it('ui/dismissMemoryWarning hides the banner once (WP6, SPEC §2-J6)', () => {
+    const state = { ...INITIAL_STATE, ui: { ...INITIAL_STATE.ui, memoryWarningDismissed: false } };
+    const dismissed = reducer(state, { type: 'ui/dismissMemoryWarning' });
+    expect(dismissed.ui.memoryWarningDismissed).toBe(true);
+    // Dismissing twice is a no-op (same reference).
+    expect(reducer(dismissed, { type: 'ui/dismissMemoryWarning' })).toBe(dismissed);
+  });
+
+  it('settings changes and new imports re-arm the dismissed banner', () => {
+    const dismissed = reducer(
+      { ...INITIAL_STATE, ui: { ...INITIAL_STATE.ui, memoryWarningDismissed: true } },
+      { type: 'ui/dismissMemoryWarning' },
+    );
+    expect(dismissed.ui.memoryWarningDismissed).toBe(true);
+
+    // A settings patch that changes something re-arms it…
+    const patched = reducer(dismissed, { type: 'settings/patch', patch: { padding: 7 } });
+    expect(patched.ui.memoryWarningDismissed).toBe(false);
+
+    // …while a no-op patch leaves the dismissal intact.
+    const noop = reducer(dismissed, { type: 'settings/patch', patch: { padding: DEFAULT_SETTINGS.padding } });
+    expect(noop).toBe(dismissed);
+
+    // A fresh import re-arms it too.
+    const reimported = reducer(dismissed, {
+      type: 'import/completed',
+      entries: [ENTRY],
+      message: 'ok',
+    });
+    expect(reimported.ui.memoryWarningDismissed).toBe(false);
+
+    // settings/replace re-arms as well.
+    const replaced = reducer(dismissed, {
+      type: 'settings/replace',
+      settings: { ...DEFAULT_SETTINGS, padding: 3 },
+    });
+    expect(replaced.ui.memoryWarningDismissed).toBe(false);
   });
 
   it('packableEntries filters to included + decoded', () => {

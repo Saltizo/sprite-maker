@@ -1,7 +1,7 @@
 /**
  * Top bar (SPEC §3): app heading, import entry points (files / folder /
- * ZIP), atlas preset placeholder (full presets land in WP6), overlay
- * toggle, project JSON save/load, and the primary Export ZIP action.
+ * ZIP), engine preset selector (SPEC §2-J3), overlay toggle, project JSON
+ * save/load, and the primary Export ZIP action.
  *
  * The import menu is a small ARIA menu: click to open, Escape or an
  * outside click closes it, selection returns focus to the trigger.
@@ -14,6 +14,7 @@ import {
   fileInputsFromFileList,
   pickDirectoryFiles,
 } from '../core/ingest/acquisition';
+import { ENGINE_PRESETS, type EnginePresetId } from '../core/export/presets';
 import { useAppState } from '../app/state/hooks';
 
 const IMAGE_ACCEPT = 'image/png,image/jpeg,image/webp,image/gif,image/bmp,image/avif';
@@ -132,18 +133,24 @@ export function TopBar() {
           )}
         </div>
 
-        {/* Preset selector placeholder — curated presets are WP6 (SPEC §3). */}
+        {/* Engine presets (SPEC §2-J3 / §3): drive the JSON format default
+            and the README wiring snippet. The format can still be overridden
+            afterwards in Settings → Output. */}
         <label className="preset-select">
-          <span className="visually-hidden">Atlas preset</span>
+          <span className="visually-hidden">Engine preset</span>
           <select
-            aria-label="Atlas preset"
-            defaultValue="custom"
-            title="Preset library arrives in WP6 — current custom settings apply."
+            aria-label="Engine preset"
+            value={state.settings.enginePreset}
+            title="Sets the JSON format default and the README wiring snippet. Override the format in Settings → Output."
+            onChange={(event) =>
+              actions.applyEnginePreset(event.target.value as EnginePresetId)
+            }
           >
-            <option value="custom">Custom (current)</option>
-            <option value="wp6" disabled>
-              Preset library — coming in WP6
-            </option>
+            {ENGINE_PRESETS.map((preset) => (
+              <option key={preset.id} value={preset.id}>
+                {preset.label}
+              </option>
+            ))}
           </select>
         </label>
 

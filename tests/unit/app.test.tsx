@@ -35,8 +35,13 @@ describe('App shell (WP5)', () => {
     expect(screen.getByRole('button', { name: 'Export ZIP' })).toBeDefined();
     expect(screen.getByRole('button', { name: 'Save project' })).toBeDefined();
     expect(screen.getByRole('button', { name: 'Load project' })).toBeDefined();
-    // Preset selector is a placeholder until WP6.
-    expect(screen.getByRole('combobox', { name: 'Atlas preset' })).toBeDefined();
+    // Engine preset selector (WP6, SPEC §2-J3): the three v1 presets.
+    const presetSelect = screen.getByRole('combobox', { name: 'Engine preset' });
+    expect(presetSelect).toBeDefined();
+    expect(
+      Array.from((presetSelect as HTMLSelectElement).options).map((option) => option.value),
+    ).toEqual(['phaser3', 'pixijs', 'texturepacker-array']);
+    expect((presetSelect as HTMLSelectElement).value).toBe('phaser3');
   });
 
   it('shows the empty-state hints when no sprites are loaded', () => {

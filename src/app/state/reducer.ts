@@ -17,6 +17,7 @@ export const INITIAL_STATE: AppState = {
     overlays: true,
     settingsOpen: false,
     statusMessage: 'Drop images or a folder anywhere to begin.',
+    memoryWarningDismissed: false,
   },
   project: null,
   importGeneration: 0,
@@ -27,11 +28,17 @@ export function reducer(state: AppState, action: AppAction): AppState {
     case 'settings/patch': {
       const settings = applySettingsPatch(state.settings, action.patch);
       if (settings === state.settings) return state;
-      return { ...state, settings };
+      // A settings change is a new memory-pressure context: re-arm the
+      // dismissable warning banner (SPEC §2-J6).
+      return { ...state, settings, ui: { ...state.ui, memoryWarningDismissed: false } };
     }
 
     case 'settings/replace':
-      return { ...state, settings: action.settings };
+      return {
+        ...state,
+        settings: action.settings,
+        ui: { ...state.ui, memoryWarningDismissed: false },
+      };
 
     case 'import/started':
       return {
@@ -60,6 +67,7 @@ export function reducer(state: AppState, action: AppAction): AppState {
           ...state.ui,
           selectedId: null,
           hoverId: null,
+          memoryWarningDismissed: false,
           statusMessage: `${message} ${action.message}`.trim(),
         },
       };
@@ -99,6 +107,10 @@ export function reducer(state: AppState, action: AppAction): AppState {
 
     case 'ui/status':
       return { ...state, ui: { ...state.ui, statusMessage: action.message } };
+
+    case 'ui/dismissMemoryWarning':
+      if (state.ui.memoryWarningDismissed) return state;
+      return { ...state, ui: { ...state.ui, memoryWarningDismissed: true } };
 
     case 'pack/started':
       return { ...state, pack: { ...state.pack, status: 'packing', error: undefined } };

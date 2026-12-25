@@ -81,9 +81,15 @@ export function SpriteList() {
       </div>
 
       {entries.length === 0 ? (
-        <div className="list-empty">
-          <p>No sprites yet.</p>
-          <p>Drop images, a folder, or a ZIP anywhere in the window — or use Import.</p>
+        <div className="list-empty" data-testid="empty-state">
+          <p className="list-empty-title">No sprites yet</p>
+          <p className="list-empty-drop">
+            Drop images, a folder, or a ZIP anywhere in the window — or use Import.
+          </p>
+          <p className="list-empty-hint">
+            PNG, JPEG, WebP, GIF, BMP or AVIF. Everything packs locally in your
+            browser — nothing is uploaded.
+          </p>
         </div>
       ) : (
         <div

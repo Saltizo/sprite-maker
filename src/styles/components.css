@@ -129,13 +129,31 @@
 /* ---------- Sprite list ---------- */
 
 .list-empty {
+  margin: var(--space-3);
   padding: var(--space-4);
   color: var(--color-fg-muted);
   text-align: center;
+  /* Self-explaining drop zone (SPEC §2-J6): dashed frame mirrors the
+     whole-window drop overlay so the affordance reads consistently. */
+  border: 2px dashed var(--color-border);
+  border-radius: var(--radius);
 }
 
 .list-empty p {
   margin: var(--space-1) 0;
+}
+
+.list-empty-title {
+  color: var(--color-fg);
+  font-weight: 600;
+}
+
+.list-empty-drop {
+  color: var(--color-fg);
+}
+
+.list-empty-hint {
+  font-size: 12px;
 }
 
 .list-scroll {
@@ -539,4 +557,37 @@
 
 .status-phase-error {
   color: var(--color-error);
+}
+
+/* ---------- Memory-pressure banner (SPEC §2-J6) ---------- */
+
+.memory-banner {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  background: rgba(255, 213, 79, 0.12);
+  border-top: 1px solid var(--color-warn);
+  color: var(--color-fg);
+  font-size: 13px;
+}
+
+.memory-banner-icon {
+  color: var(--color-warn);
+  flex: none;
+}
+
+.memory-banner-text {
+  flex: 1;
+}
+
+.memory-banner-dismiss {
+  flex: none;
+}
+
+/* Small explanatory note inside a settings field group. */
+.field-note {
+  margin: var(--space-1) 0 0;
+  color: var(--color-fg-muted);
+  font-size: 12px;
 }

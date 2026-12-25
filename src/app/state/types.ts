@@ -8,6 +8,7 @@
 import type { DecodedImage } from '../../core/decode-client';
 import type { PackAtlasOutput } from '../../core/pack-client';
 import type { ProjectSettings } from '../../core/export/project';
+import type { EnginePresetId } from '../../core/export/presets';
 
 /** Per-file status shown as a list badge (SPEC §3 left pane). */
 export type SpriteStatus = 'decoding' | 'ok' | 'trimmed' | 'error';
@@ -41,11 +42,19 @@ export interface SpriteEntry {
 
 /**
  * UI settings. Extends the project JSON schema (`ProjectSettings`) with
- * `trim` — the on/off variant of SPEC §5.3. `trim` is persisted in
- * localStorage but is not part of the canonical project document schema.
+ * app-only fields: `trim` (the on/off variant of SPEC §5.3), `enginePreset`
+ * (WP6, SPEC §2-J3 — drives the README wiring snippet) and `includeReadme`
+ * (WP6 ZIP contents option, SPEC §6.4). These are persisted in localStorage
+ * but are not part of the canonical project document schema.
  */
 export interface AppSettings extends ProjectSettings {
   trim: boolean;
+  /** Selected engine preset; its snippet leads the bundle README. */
+  enginePreset: EnginePresetId;
+  /** ZIP contents option: include the generated README.md (default true). */
+  includeReadme: boolean;
+  /** ZIP contents option: include the atlas image file(s) (default true). */
+  zipIncludeImages: boolean;
 }
 
 /** Pack lifecycle for the center pane (progress bar + stats). */
@@ -71,6 +80,12 @@ export interface UiState {
   settingsOpen: boolean;
   /** Status bar message (SPEC §3: last action / warnings / errors). */
   statusMessage: string;
+  /**
+   * Memory-pressure warning dismissed by the user (SPEC §2-J6). Re-armed
+   * automatically on import or any settings change — a new context may
+   * warrant a fresh warning.
+   */
+  memoryWarningDismissed: boolean;
 }
 
 /** Metadata about a loaded project document (names/dims only). */
@@ -106,6 +121,7 @@ export type AppAction =
   | { type: 'ui/toggleOverlays' }
   | { type: 'ui/toggleSettings' }
   | { type: 'ui/status'; message: string }
+  | { type: 'ui/dismissMemoryWarning' }
   | { type: 'pack/started' }
   | { type: 'pack/reset' }
   | { type: 'pack/succeeded'; output: PackAtlasOutput }

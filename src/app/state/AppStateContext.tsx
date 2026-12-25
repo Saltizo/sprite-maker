@@ -9,6 +9,7 @@
  */
 
 import { useEffect, useMemo, useReducer, useRef, type ReactNode } from 'react';
+import { applyPreset } from '../../core/export/presets';
 import { DEFAULT_SETTINGS, loadSettings, sanitizeSettings, saveSettings } from './defaults';
 import { INITIAL_STATE, packableEntries, reducer } from './reducer';
 import { AppContext, type AppActions, type AppContextValue } from './hooks';
@@ -116,6 +117,22 @@ export function AppStateProvider({ children }: { children: ReactNode }): React.J
         dispatch({ type: 'settings/replace', settings: sanitizeSettings(settings) });
       },
 
+      applyEnginePreset(presetId) {
+        // SPEC §2-J3: a preset sets the JSON format *default* (and records
+        // the selection for the README snippet). A later manual format
+        // override in Settings → Output sticks — the preset is a starting
+        // point, not a lock.
+        const next = applyPreset(stateRef.current.settings, presetId);
+        dispatch({
+          type: 'settings/patch',
+          patch: { jsonFormats: next.jsonFormats, enginePreset: next.enginePreset },
+        });
+      },
+
+      dismissMemoryWarning() {
+        dispatch({ type: 'ui/dismissMemoryWarning' });
+      },
+
       toggleInclude(id) {
         dispatch({ type: 'sprite/toggleInclude', id });
       },
@@ -153,7 +170,11 @@ export function AppStateProvider({ children }: { children: ReactNode }): React.J
         }
         dispatch({ type: 'ui/status', message: 'Building ZIP…' });
         try {
-          const { blob, fileCount } = await buildAtlasZip(output);
+          const { blob, fileCount } = await buildAtlasZip(output, {
+            enginePresetId: current.settings.enginePreset,
+            includeReadme: current.settings.includeReadme,
+            zipIncludeImages: current.settings.zipIncludeImages,
+          });
           downloadBlob(blob, 'sprite-maker-atlas.zip');
           dispatch({
             type: 'ui/status',

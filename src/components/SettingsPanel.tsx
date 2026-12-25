@@ -241,6 +241,30 @@ export function SettingsPanel() {
             </label>
           </fieldset>
         </fieldset>
+
+        <fieldset className="settings-group">
+          <legend>ZIP contents</legend>
+          <label className="field">
+            <span>Atlas image(s)</span>
+            <input
+              type="checkbox"
+              checked={settings.zipIncludeImages}
+              onChange={(e) => patch({ zipIncludeImages: e.target.checked })}
+            />
+          </label>
+          <label className="field">
+            <span>README.md</span>
+            <input
+              type="checkbox"
+              checked={settings.includeReadme}
+              onChange={(e) => patch({ includeReadme: e.target.checked })}
+            />
+          </label>
+          <p className="field-note">
+            JSON metadata follows the Hash/Array selection above — one JSON per
+            atlas. Turning an option off drops those files from the ZIP.
+          </p>
+        </fieldset>
       </div>
     </aside>
   );

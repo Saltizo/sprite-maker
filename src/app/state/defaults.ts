@@ -17,6 +17,7 @@ import {
 import type { PackLayoutMode } from '../../core/pack';
 import type { AtlasJsonFormat } from '../../core/export/json';
 import type { RenderImageFormat } from '../../core/render/types';
+import { isEnginePresetId, type EnginePresetId } from '../../core/export/presets';
 import type { AppSettings } from './types';
 
 export const SETTINGS_STORAGE_KEY = 'sprite-maker:settings:v1';
@@ -37,6 +38,9 @@ export const DEFAULT_SETTINGS: AppSettings = {
   jsonFormats: ['hash'],
   imageFormat: 'png',
   webpQuality: 0.9,
+  enginePreset: 'phaser3',
+  includeReadme: true,
+  zipIncludeImages: true,
 };
 
 const LAYOUT_MODES: readonly PackLayoutMode[] = ['grid', 'shelf', 'maxrects'];
@@ -71,6 +75,11 @@ export function sanitizeSettings(raw: unknown): AppSettings {
 
   const imageFormat = record['imageFormat'] === 'webp' ? 'webp' : 'png';
 
+  const enginePresetRaw = record['enginePreset'];
+  const enginePreset: EnginePresetId = isEnginePresetId(enginePresetRaw)
+    ? enginePresetRaw
+    : defaults.enginePreset;
+
   return {
     layoutMode,
     maxWidth: Math.max(1, Math.floor(finiteOr(record['maxWidth'], defaults.maxWidth))),
@@ -89,6 +98,9 @@ export function sanitizeSettings(raw: unknown): AppSettings {
     jsonFormats: jsonFormats.length > 0 ? jsonFormats : [...defaults.jsonFormats],
     imageFormat: imageFormat as RenderImageFormat,
     webpQuality: Math.min(1, Math.max(0, finiteOr(record['webpQuality'], defaults.webpQuality))),
+    enginePreset,
+    includeReadme: booleanOr(record['includeReadme'], defaults.includeReadme),
+    zipIncludeImages: booleanOr(record['zipIncludeImages'], defaults.zipIncludeImages),
   };
 }
 

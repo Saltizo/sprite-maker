@@ -5,12 +5,17 @@
 
 import { createContext, useContext } from 'react';
 import type { FileInput } from '../../core/ingest/types';
+import type { EnginePresetId } from '../../core/export/presets';
 import type { AppAction, AppState, AppSettings } from './types';
 
 export interface AppActions {
   importFiles(inputs: readonly FileInput[]): Promise<void>;
   updateSettings(patch: Partial<AppSettings>): void;
   replaceSettings(settings: AppSettings): void;
+  /** Apply an engine preset (SPEC §2-J3): sets its default JSON format. */
+  applyEnginePreset(presetId: EnginePresetId): void;
+  /** Dismiss the memory-pressure warning banner (SPEC §2-J6). */
+  dismissMemoryWarning(): void;
   toggleInclude(id: string): void;
   setIncluded(ids: readonly string[], included: boolean): void;
   select(id: string | null): void;

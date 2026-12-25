@@ -35,6 +35,17 @@ export interface ReadmeInfo {
   allowRotation: boolean;
   /** Atlas image format(s) present in the bundle. */
   imageFormat: string;
+  /**
+   * Selected engine preset (SPEC §2-J3): when present, its wiring snippet
+   * leads the README's engine section instead of the generic notes. Plain
+   * data so `generateReadme` stays decoupled from the presets module.
+   */
+  engine?: {
+    /** Human-readable preset label (e.g. "Phaser 3"). */
+    label: string;
+    /** Markdown body with the wiring snippet (fenced code where useful). */
+    body: string;
+  };
 }
 
 /**
@@ -67,29 +78,38 @@ export function generateReadme(info: ReadmeInfo): string {
   lines.push(`| Scale | ${info.scale}× |`);
   lines.push(`| Rotation | ${info.allowRotation ? '90° CW allowed (rotated frames swap w/h)' : 'off'} |`);
   lines.push('');
-  lines.push('## Wiring notes');
-  lines.push('');
-  lines.push('### Phaser 3 (JSON Hash — default atlas)');
-  lines.push('');
-  lines.push('```js');
-  lines.push('this.load.atlas("atlas", "atlas-1.png", "atlas-1.json");');
-  lines.push('```');
-  lines.push('');
-  lines.push('### PixiJS (JSON Hash / JSON Array)');
-  lines.push('');
-  lines.push('```js');
-  lines.push('// JSON Hash via the built-in texture atlas loader, or:');
-  lines.push('import { JSONLoader } from "@pixi/loaders";');
-  lines.push('const atlas = await new JSONLoader().loadAsync("atlas-1.json");');
-  lines.push('```');
-  lines.push('');
-  lines.push('### Any engine (JSON Array)');
-  lines.push('');
-  lines.push('Each entry carries `frame` (atlas rect), `rotated`, `trimmed`,');
-  lines.push('`spriteSourceSize` (trim offset + trimmed size) and `sourceSize`');
-  lines.push('(original size), plus `filename`. For `rotated: true` entries the');
-  lines.push('atlas footprint is `frame.h` wide by `frame.w` tall (90° CW).');
-  lines.push('');
+  if (info.engine) {
+    // WP6 (SPEC §2-J3): the selected engine preset's wiring snippet leads.
+    lines.push(`## Engine wiring — ${info.engine.label}`);
+    lines.push('');
+    lines.push(info.engine.body);
+    lines.push('');
+  } else {
+    // Fallback (no preset selected): generic notes for the shipped schemas.
+    lines.push('## Wiring notes');
+    lines.push('');
+    lines.push('### Phaser 3 (JSON Hash — default atlas)');
+    lines.push('');
+    lines.push('```js');
+    lines.push('this.load.atlas("atlas", "atlas-1.png", "atlas-1.json");');
+    lines.push('```');
+    lines.push('');
+    lines.push('### PixiJS (JSON Hash / JSON Array)');
+    lines.push('');
+    lines.push('```js');
+    lines.push('// JSON Hash via the built-in texture atlas loader, or:');
+    lines.push('import { JSONLoader } from "@pixi/loaders";');
+    lines.push('const atlas = await new JSONLoader().loadAsync("atlas-1.json");');
+    lines.push('```');
+    lines.push('');
+    lines.push('### Any engine (JSON Array)');
+    lines.push('');
+    lines.push('Each entry carries `frame` (atlas rect), `rotated`, `trimmed`,');
+    lines.push('`spriteSourceSize` (trim offset + trimmed size) and `sourceSize`');
+    lines.push('(original size), plus `filename`. For `rotated: true` entries the');
+    lines.push('atlas footprint is `frame.h` wide by `frame.w` tall (90° CW).');
+    lines.push('');
+  }
   lines.push('### Seams and mipmaps');
   lines.push('');
   if (info.extrude > 0 && info.padding >= 1) {

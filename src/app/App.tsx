@@ -14,6 +14,7 @@ import { TopBar } from '../components/TopBar';
 import { SpriteList } from '../components/SpriteList';
 import { PreviewCanvas } from '../components/PreviewCanvas';
 import { SettingsPanel } from '../components/SettingsPanel';
+import { MemoryWarningBanner } from '../components/MemoryWarningBanner';
 import { StatusBar } from '../components/StatusBar';
 import { collectEntriesFromDataTransfer, type DataTransferLike } from '../core/ingest/acquisition';
 
@@ -89,6 +90,7 @@ function AppShell() {
         <PreviewCanvas />
         <SettingsPanel />
       </main>
+      <MemoryWarningBanner />
       <StatusBar />
       {dragging && (
         <div className="drop-overlay" aria-hidden="true">
