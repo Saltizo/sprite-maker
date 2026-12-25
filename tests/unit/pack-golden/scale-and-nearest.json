@@ -1,0 +1,105 @@
+{
+  "id": "scale-and-nearest",
+  "sprites": [
+    {
+      "name": "coin",
+      "width": 16,
+      "height": 16,
+      "sourceIndex": 2
+    },
+    {
+      "name": "heart",
+      "width": 12,
+      "height": 12,
+      "sourceIndex": 3
+    },
+    {
+      "name": "key",
+      "width": 10,
+      "height": 24,
+      "sourceIndex": 4
+    },
+    {
+      "name": "door-wide",
+      "width": 40,
+      "height": 56,
+      "sourceIndex": 5
+    }
+  ],
+  "options": {
+    "mode": "maxrects",
+    "maxWidth": 256,
+    "maxHeight": 256,
+    "padding": 2,
+    "scale": 2,
+    "nearestNeighbour": true,
+    "multiBin": false
+  },
+  "result": {
+    "mode": "maxrects",
+    "bins": [
+      {
+        "index": 0,
+        "width": 114,
+        "height": 112,
+        "placements": [
+          {
+            "name": "door-wide",
+            "x": 0,
+            "y": 0,
+            "width": 80,
+            "height": 112,
+            "rotated": false,
+            "sourceWidth": 80,
+            "sourceHeight": 112,
+            "extrude": 0,
+            "sourceIndex": 5
+          },
+          {
+            "name": "coin",
+            "x": 82,
+            "y": 0,
+            "width": 32,
+            "height": 32,
+            "rotated": false,
+            "sourceWidth": 32,
+            "sourceHeight": 32,
+            "extrude": 0,
+            "sourceIndex": 2
+          },
+          {
+            "name": "key",
+            "x": 82,
+            "y": 34,
+            "width": 20,
+            "height": 48,
+            "rotated": false,
+            "sourceWidth": 20,
+            "sourceHeight": 48,
+            "extrude": 0,
+            "sourceIndex": 4
+          },
+          {
+            "name": "heart",
+            "x": 82,
+            "y": 84,
+            "width": 24,
+            "height": 24,
+            "rotated": false,
+            "sourceWidth": 24,
+            "sourceHeight": 24,
+            "extrude": 0,
+            "sourceIndex": 3
+          }
+        ]
+      }
+    ],
+    "unplaced": [],
+    "warnings": [],
+    "padding": 2,
+    "extrude": 0,
+    "scale": 2,
+    "nearestNeighbour": true,
+    "allowRotation": false
+  }
+}

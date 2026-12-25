@@ -1,0 +1,139 @@
+{
+  "id": "shelf-mixed",
+  "sprites": [
+    {
+      "name": "hero-idle",
+      "width": 64,
+      "height": 64,
+      "sourceIndex": 0
+    },
+    {
+      "name": "hero-run",
+      "width": 64,
+      "height": 48,
+      "sourceIndex": 1
+    },
+    {
+      "name": "coin",
+      "width": 16,
+      "height": 16,
+      "sourceIndex": 2
+    },
+    {
+      "name": "heart",
+      "width": 12,
+      "height": 12,
+      "sourceIndex": 3
+    },
+    {
+      "name": "key",
+      "width": 10,
+      "height": 24,
+      "sourceIndex": 4
+    },
+    {
+      "name": "door-wide",
+      "width": 40,
+      "height": 56,
+      "sourceIndex": 5
+    }
+  ],
+  "options": {
+    "mode": "shelf",
+    "maxWidth": 128,
+    "maxHeight": 256,
+    "padding": 2,
+    "extrude": 1
+  },
+  "result": {
+    "mode": "shelf",
+    "bins": [
+      {
+        "index": 0,
+        "width": 120,
+        "height": 115,
+        "placements": [
+          {
+            "name": "hero-idle",
+            "x": 0,
+            "y": 0,
+            "width": 64,
+            "height": 64,
+            "rotated": false,
+            "sourceWidth": 64,
+            "sourceHeight": 64,
+            "extrude": 1,
+            "sourceIndex": 0
+          },
+          {
+            "name": "door-wide",
+            "x": 67,
+            "y": 0,
+            "width": 40,
+            "height": 56,
+            "rotated": false,
+            "sourceWidth": 40,
+            "sourceHeight": 56,
+            "extrude": 1,
+            "sourceIndex": 5
+          },
+          {
+            "name": "key",
+            "x": 110,
+            "y": 0,
+            "width": 10,
+            "height": 24,
+            "rotated": false,
+            "sourceWidth": 10,
+            "sourceHeight": 24,
+            "extrude": 1,
+            "sourceIndex": 4
+          },
+          {
+            "name": "hero-run",
+            "x": 0,
+            "y": 67,
+            "width": 64,
+            "height": 48,
+            "rotated": false,
+            "sourceWidth": 64,
+            "sourceHeight": 48,
+            "extrude": 1,
+            "sourceIndex": 1
+          },
+          {
+            "name": "coin",
+            "x": 67,
+            "y": 67,
+            "width": 16,
+            "height": 16,
+            "rotated": false,
+            "sourceWidth": 16,
+            "sourceHeight": 16,
+            "extrude": 1,
+            "sourceIndex": 2
+          },
+          {
+            "name": "heart",
+            "x": 86,
+            "y": 67,
+            "width": 12,
+            "height": 12,
+            "rotated": false,
+            "sourceWidth": 12,
+            "sourceHeight": 12,
+            "extrude": 1,
+            "sourceIndex": 3
+          }
+        ]
+      }
+    ],
+    "unplaced": [],
+    "warnings": [],
+    "padding": 2,
+    "extrude": 1,
+    "scale": 1,
+    "nearestNeighbour": false,
+    "allowRotation": false
+  }
+}

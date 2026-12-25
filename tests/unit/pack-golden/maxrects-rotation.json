@@ -1,0 +1,110 @@
+{
+  "id": "maxrects-rotation",
+  "sprites": [
+    {
+      "name": "long-plank",
+      "width": 80,
+      "height": 10,
+      "sourceIndex": 0
+    },
+    {
+      "name": "tile",
+      "width": 32,
+      "height": 32,
+      "sourceIndex": 1
+    },
+    {
+      "name": "long-plank-b",
+      "width": 80,
+      "height": 10,
+      "sourceIndex": 2
+    },
+    {
+      "name": "square",
+      "width": 20,
+      "height": 20,
+      "sourceIndex": 3
+    }
+  ],
+  "options": {
+    "mode": "maxrects",
+    "maxWidth": 40,
+    "maxHeight": 100,
+    "padding": 1,
+    "allowRotation": true
+  },
+  "result": {
+    "mode": "maxrects",
+    "bins": [
+      {
+        "index": 0,
+        "width": 32,
+        "height": 53,
+        "placements": [
+          {
+            "name": "tile",
+            "x": 0,
+            "y": 0,
+            "width": 32,
+            "height": 32,
+            "rotated": false,
+            "sourceWidth": 32,
+            "sourceHeight": 32,
+            "extrude": 0,
+            "sourceIndex": 1
+          },
+          {
+            "name": "square",
+            "x": 0,
+            "y": 33,
+            "width": 20,
+            "height": 20,
+            "rotated": false,
+            "sourceWidth": 20,
+            "sourceHeight": 20,
+            "extrude": 0,
+            "sourceIndex": 3
+          }
+        ]
+      },
+      {
+        "index": 1,
+        "width": 21,
+        "height": 80,
+        "placements": [
+          {
+            "name": "long-plank",
+            "x": 0,
+            "y": 0,
+            "width": 10,
+            "height": 80,
+            "rotated": true,
+            "sourceWidth": 80,
+            "sourceHeight": 10,
+            "extrude": 0,
+            "sourceIndex": 0
+          },
+          {
+            "name": "long-plank-b",
+            "x": 11,
+            "y": 0,
+            "width": 10,
+            "height": 80,
+            "rotated": true,
+            "sourceWidth": 80,
+            "sourceHeight": 10,
+            "extrude": 0,
+            "sourceIndex": 2
+          }
+        ]
+      }
+    ],
+    "unplaced": [],
+    "warnings": [],
+    "padding": 1,
+    "extrude": 0,
+    "scale": 1,
+    "nearestNeighbour": false,
+    "allowRotation": true
+  }
+}
